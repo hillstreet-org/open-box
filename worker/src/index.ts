@@ -180,7 +180,7 @@ export default {
         const isReader =
             !isAdmin &&
             (parseIdList(env.CLERK_READER_USER_IDS).includes(sub) ||
-                (orgRole !== null && orgRole.includes('read')))
+                (orgRole?.includes('read') ?? false))
 
         if (!isAdmin && !orgRole && !isReader) {
             return jsonError(403, 'forbidden', origin)
