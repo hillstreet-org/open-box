@@ -62,8 +62,11 @@ DNS (10 records): apex + `api` + `app` proxied; `rc` CNAME to the
   Organization / Sign out.
 - Sentry project `hillstreet/open-box` wired (errors only, lazy init when
   `VITE_SENTRY_DSN` is present).
-- Linear (KAI-149), Notion (“Open-Box Rclone deployment status”), GitBook
-  (Git Sync over `./docs`) connected.
+- Linear (KAI-149) updated 2026-12-13; GitBook Git Sync over `./docs`
+  connected. The earlier Notion status page (“Open-Box Rclone deployment
+  status”) was not found from the currently connected Notion integration on
+  2026-12-13; no duplicate was created — reconnect the original workspace
+  integration to resume Notion updates.
 - Backblaze B2 remotes in the runtime config: `sandbox`, `b2-desktop`,
   `b2-android` with bucket-scoped keys; listings verified.
 - Rclone UI desktop MCP on the maintainer machine (`127.0.0.1:5590`) —
@@ -116,7 +119,7 @@ nothing eligible, logged.
 | Database | NOT REQUIRED | No D1/KV consumer |
 | Storage | COMPLETE | B2 remotes verified read/list; R2 reserved |
 | Docker | COMPLETE | Tags `1.3.2`/`1.3.3`/`latest`/`main` published |
-| Integrations | COMPLETE | Clerk, Sentry, Linear, Notion, GitBook, Docker Hub |
+| Integrations | IN PROGRESS | Clerk, Sentry, Linear, GitBook, Docker Hub connected; Notion page unreachable from current integration (see above) |
 | CI/CD | COMPLETE | Required checks pass before merge |
 | Deployment | COMPLETE | Pages/Worker deploys verified at `9c4322f` |
 | Backups | COMPLETE | First backup + restore test 2026-12-13 |
@@ -125,7 +128,8 @@ nothing eligible, logged.
 | Documentation | COMPLETE | This audit + `DEPLOYMENT_AND_RUNTIME.md` |
 | Cleanup | IN PROGRESS | Dormant Pages `open-box` identified; deletion needs owner authorization |
 
-Overall: 12 COMPLETE / 5 IN PROGRESS / 1 NOT REQUIRED — approximately 71% of
+Overall: 11 COMPLETE / 6 IN PROGRESS / 1 NOT REQUIRED — approximately 65% of
 applicable areas fully verified. Remaining items are owner actions (secret
 rotation, retention approval, cleanup authorization, signed-in browser
-check), not engineering gaps.
+check, Notion workspace reconnect, `gh admin:org` approval), not engineering
+gaps.
