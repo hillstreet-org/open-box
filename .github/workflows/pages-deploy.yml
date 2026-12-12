@@ -26,3 +26,14 @@ jobs:
             exit 1
           fi
           curl --fail --silent --show-error --max-time 30 -X POST "$PAGES_DEPLOY_HOOK"
+
+      - name: Trigger Cloudflare Pages app deploy hook
+        env:
+          PAGES_APP_DEPLOY_HOOK: ${{ secrets.PAGES_APP_DEPLOY_HOOK }}
+        run: |
+          set -euo pipefail
+          if [ -z "${PAGES_APP_DEPLOY_HOOK}" ]; then
+            echo "::error::PAGES_APP_DEPLOY_HOOK secret is missing"
+            exit 1
+          fi
+          curl --fail --silent --show-error --max-time 30 -X POST "$PAGES_APP_DEPLOY_HOOK"
