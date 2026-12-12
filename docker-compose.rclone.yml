@@ -1,0 +1,23 @@
+services:
+  open-box-rclone-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ghcr.io/hillstreet-org/open-box:local
+    container_name: open-box-rclone-web
+    restart: unless-stopped
+    ports:
+      - "5572:5572"
+      - "127.0.0.1:5573:5573"
+    environment:
+      PORT: "5572"
+      API_PORT: "5573"
+      RCLONE_GUI_USER: ${RCLONE_GUI_USER:?Set RCLONE_GUI_USER in the runtime environment}
+      RCLONE_GUI_PASS: ${RCLONE_GUI_PASS:?Set RCLONE_GUI_PASS in the runtime environment}
+    volumes:
+      - rclone-config:/config/rclone
+      - rclone-data:/data
+
+volumes:
+  rclone-config:
+  rclone-data:
