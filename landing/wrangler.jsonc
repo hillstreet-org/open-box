@@ -1,0 +1,16 @@
+{
+    "$schema": "../node_modules/wrangler/config-schema.json",
+    "name": "open-box-landing-worker",
+    "account_id": "c0e6bd9a7249856cb8497e7fe340e7ce",
+    "compatibility_date": "2025-09-01",
+    "workers_dev": true,
+    "assets": {
+        "directory": "./public"
+    },
+    "routes": [
+        {
+            "pattern": "open-box.space",
+            "custom_domain": true
+        }
+    ]
+}
