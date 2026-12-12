@@ -678,10 +678,17 @@ export function RemotesDetailsPage() {
         },
         onSuccess: async (data) => {
             const link = data.url
+            let copied = true
             try {
                 await navigator.clipboard.writeText(link)
-            } catch {}
-            toast.success(t('remotesDetails.shareLinkCreated'), { description: link })
+            } catch {
+                copied = false
+            }
+            if (copied) {
+                toast.success(t('remotesDetails.shareLinkCreated'), { description: link })
+            } else {
+                window.prompt(t('remotesDetails.shareLink'), link)
+            }
         },
         onError: (error) => {
             toast.error(
