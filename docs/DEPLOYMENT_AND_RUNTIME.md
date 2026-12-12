@@ -64,3 +64,11 @@ Cloudflare Pages project `open-box` is connected to `hillstreet-org/open-box` on
 Pages is the public static frontend host. It does not run Rclone, persist remote configurations, or expose the Rclone RC API. Keep the Rclone runtime as a separate service with persistent storage and authenticated private connectivity. Do not attach the Pages frontend to an unprotected RC endpoint.
 
 A successful GitHub CI build does not by itself prove that Pages has deployed. Verify the latest Pages deployment state, production URL, custom-domain HTTP validation, and TLS certificate before marking the site live.
+
+## Live wiring (verified 2026-12-12)
+
+- Pages production env: `VITE_RC_URL=https://rc.open-box.space` prefills the login RC URL (returning visitors keep a non-empty saved URL). `VITE_SENTRY_DSN` is the public Sentry client DSN for project `hillstreet/open-box`; the SDK chunk loads lazily only when it is set. Errors only, no tracing or replay.
+- The Pages project has no GitHub webhook installed. `.github/workflows/pages-deploy.yml` triggers the project deploy hook (`github-main`, branch `main`) on every push to `main`, using the `PAGES_DEPLOY_HOOK` repository secret. Deployments show trigger type `deploy_hook`.
+- Interim free runtime: official `rclone gui` v1.76.1 runs on the maintainer Mac under LaunchAgents `space.openbox.rclone` and `space.openbox.cloudflared` (both `caffeinate`-guarded). The existing `open-box-tunnel` exposes only `rc.open-box.space` to `http://127.0.0.1:5573`; a catch-all ingress returns 404. GUI remains on loopback `127.0.0.1:5572`.
+- RC credentials live only in `~/.config/open-box/runtime.env` (mode 600) on that Mac; never commit them. Unauthenticated and wrong-password requests return 401. Remote config persists in `~/.config/open-box/rclone.conf` across restarts.
+- Limitation: this runtime stops when the Mac sleeps or goes offline. Move the same `rclone gui` process (own config volume + credentials) to an always-on free host when one is provisioned; only the tunnel origin changes.
