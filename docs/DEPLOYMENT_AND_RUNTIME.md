@@ -55,3 +55,12 @@ Cloudflare Workers Free can serve static assets, but it does not provide free pe
 ## Official rclone engine pin
 
 The Dockerfile uses the official `rclone/rclone` image pinned to `1.76.1`. Update `RCLONE_VERSION` only after checking the official rclone changelog, release notes, and compatibility tests. Keep upstream rclone and `rclone/rclone-web` as canonical upstreams; HillStreet changes remain in this repository and are proposed through reviewed PRs.
+
+
+## Cloudflare Pages production site
+
+Cloudflare Pages project `open-box` is connected to `hillstreet-org/open-box` on the `main` branch. Its production build uses `npm run build`, repository root `/`, and output directory `dist`. The custom domain is `open-box.space`, backed by a proxied CNAME to `open-box-2ek.pages.dev`.
+
+Pages is the public static frontend host. It does not run Rclone, persist remote configurations, or expose the Rclone RC API. Keep the Rclone runtime as a separate service with persistent storage and authenticated private connectivity. Do not attach the Pages frontend to an unprotected RC endpoint.
+
+A successful GitHub CI build does not by itself prove that Pages has deployed. Verify the latest Pages deployment state, production URL, custom-domain HTTP validation, and TLS certificate before marking the site live.
