@@ -35,11 +35,13 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Install Rclone runtime for browser tests
+      - name: Install current Rclone release for browser tests
         run: |
           sudo apt-get update
-          sudo apt-get install --yes rclone
+          sudo apt-get install --yes unzip
+          curl --fail --silent --show-error https://rclone.org/install.sh | sudo bash
           rclone version
+          rclone gui --help
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
