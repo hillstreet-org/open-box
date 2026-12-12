@@ -7,6 +7,7 @@ import './index.css'
 import { QueryClientProvider } from '@tanstack/react-query'
 import queryClient from '@/lib/query'
 import './lib/sentry'
+import { ClerkProviderWrapper } from './lib/clerk'
 import { router } from './router'
 
 function applyTheme() {
@@ -23,10 +24,12 @@ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', app
 createRoot(document.getElementById('root')!).render(
     <StrictMode>
         <QueryClientProvider client={queryClient}>
-            <TooltipProvider>
-                <RouterProvider router={router} />
-                <Toaster />
-            </TooltipProvider>
+            <ClerkProviderWrapper>
+                <TooltipProvider>
+                    <RouterProvider router={router} />
+                    <Toaster />
+                </TooltipProvider>
+            </ClerkProviderWrapper>
         </QueryClientProvider>
     </StrictMode>
 )

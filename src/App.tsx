@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
+import { ClerkControls } from '@/lib/clerk'
 import { LANGUAGES, type Language, type TranslationKey, useT } from '@/lib/i18n'
 import { clearAuthSession, useStore } from '@/lib/store'
 import { cn } from '@/lib/ui'
@@ -205,6 +206,7 @@ export function App() {
                                     : t('app.updateAvailable')}
                             </button>
                         )}
+                        <ClerkControls />
                         {hasAuthCredentials && (
                             <button
                                 type="button"
