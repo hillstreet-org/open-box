@@ -1,6 +1,9 @@
-import { Component, lazy, type ReactNode, Suspense } from 'react'
+import { Component, lazy, type ReactNode, Suspense, useCallback, useEffect, useState } from 'react'
+import { useT } from '@/lib/i18n'
 
 const publishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
+
+const CLERK_LOAD_TIMEOUT_MS = 10_000
 
 const LazyClerkProvider = publishableKey
     ? lazy(() =>
@@ -25,6 +28,61 @@ const LazyClerkControls = publishableKey
                       </m.SignedIn>
                   </>
               ),
+          }))
+      )
+    : null
+
+function GatePrompt({ signInButton }: { signInButton: ReactNode }) {
+    const t = useT()
+
+    return (
+        <div className="mx-auto flex max-w-sm flex-col items-center gap-3 p-8 text-center">
+            <h2 className="text-lg font-semibold">{t('app.clerkGateTitle')}</h2>
+            <p className="text-sm text-muted-foreground">{t('app.clerkGateBody')}</p>
+            {signInButton}
+        </div>
+    )
+}
+
+type ClerkGateMode = 'gate' | 'signedInOnly'
+
+const LazyClerkGate = publishableKey
+    ? lazy(() =>
+          import('@clerk/clerk-react').then((m) => ({
+              default: ({
+                  children,
+                  mode,
+                  onLoaded,
+              }: {
+                  children: ReactNode
+                  mode: ClerkGateMode
+                  onLoaded: () => void
+              }) => {
+                  const clerk = m.useClerk()
+
+                  useEffect(() => {
+                      if (clerk.loaded) {
+                          onLoaded()
+                      }
+                  }, [clerk.loaded, onLoaded])
+
+                  if (!clerk.loaded) {
+                      return null
+                  }
+
+                  if (mode === 'signedInOnly') {
+                      return <m.SignedIn>{children}</m.SignedIn>
+                  }
+
+                  return (
+                      <>
+                          <m.SignedIn>{children}</m.SignedIn>
+                          <m.SignedOut>
+                              <GatePrompt signInButton={<m.SignInButton mode="modal" />} />
+                          </m.SignedOut>
+                      </>
+                  )
+              },
           }))
       )
     : null
@@ -56,6 +114,51 @@ export function ClerkProviderWrapper({ children }: { children: ReactNode }) {
             </Suspense>
         </ClerkBoundary>
     )
+}
+
+function ClerkOptionalGate({ mode, children }: { mode: ClerkGateMode; children: ReactNode }) {
+    const t = useT()
+    const [ready, setReady] = useState(false)
+    const [timedOut, setTimedOut] = useState(false)
+    const onLoaded = useCallback(() => setReady(true), [])
+
+    useEffect(() => {
+        if (ready) {
+            return
+        }
+        const id = window.setTimeout(() => setTimedOut(true), CLERK_LOAD_TIMEOUT_MS)
+        return () => window.clearTimeout(id)
+    }, [ready])
+
+    if (!LazyClerkGate || (timedOut && !ready)) {
+        return children
+    }
+
+    return (
+        <ClerkBoundary fallback={children}>
+            <Suspense
+                fallback={
+                    mode === 'gate' ? (
+                        <div className="p-8 text-center text-sm text-muted-foreground">
+                            {t('app.clerkLoading')}
+                        </div>
+                    ) : null
+                }
+            >
+                <LazyClerkGate mode={mode} onLoaded={onLoaded}>
+                    {children}
+                </LazyClerkGate>
+            </Suspense>
+        </ClerkBoundary>
+    )
+}
+
+export function ClerkGate({ children }: { children: ReactNode }) {
+    return <ClerkOptionalGate mode="gate">{children}</ClerkOptionalGate>
+}
+
+export function ClerkSignedInOnly({ children }: { children: ReactNode }) {
+    return <ClerkOptionalGate mode="signedInOnly">{children}</ClerkOptionalGate>
 }
 
 export function ClerkControls() {

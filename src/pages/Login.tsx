@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { ClerkControls } from '@/lib/clerk'
 import { useT } from '@/lib/i18n'
 import { clearPersistedQueryCache } from '@/lib/query'
 import { useStore } from '@/lib/store'
@@ -354,6 +355,9 @@ export function LoginPage() {
                             {t('login.getAppsAll')}
                         </a>
                     </div>
+                </div>
+                <div className="mt-3 flex justify-center">
+                    <ClerkControls />
                 </div>
             </div>
         </div>
