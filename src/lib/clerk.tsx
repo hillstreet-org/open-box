@@ -1,5 +1,6 @@
 import { Component, lazy, type ReactNode, Suspense, useCallback, useEffect, useState } from 'react'
 import { useT } from '@/lib/i18n'
+import { setClerkTokenGetter } from '@/rclone/client'
 
 const publishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
 
@@ -7,11 +8,27 @@ const CLERK_LOAD_TIMEOUT_MS = 10_000
 
 const LazyClerkProvider = publishableKey
     ? lazy(() =>
-          import('@clerk/react').then((m) => ({
-              default: ({ children }: { children: ReactNode }) => (
-                  <m.ClerkProvider publishableKey={publishableKey}>{children}</m.ClerkProvider>
-              ),
-          }))
+          import('@clerk/react').then((m) => {
+              function TokenBridge() {
+                  const clerk = m.useClerk()
+
+                  useEffect(() => {
+                      setClerkTokenGetter(async () => (await clerk.session?.getToken()) ?? null)
+                      return () => setClerkTokenGetter(null)
+                  }, [clerk])
+
+                  return null
+              }
+
+              return {
+                  default: ({ children }: { children: ReactNode }) => (
+                      <m.ClerkProvider publishableKey={publishableKey}>
+                          <TokenBridge />
+                          {children}
+                      </m.ClerkProvider>
+                  ),
+              }
+          })
       )
     : null
 

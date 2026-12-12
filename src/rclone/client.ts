@@ -59,7 +59,17 @@ function redirectToLogin() {
 export const clerkApiUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, '')
 export const clerkMode = Boolean(clerkApiUrl && import.meta.env.VITE_CLERK_PUBLISHABLE_KEY)
 
+let clerkTokenGetter: (() => Promise<string | null>) | null = null
+
+export function setClerkTokenGetter(getter: (() => Promise<string | null>) | null) {
+    clerkTokenGetter = getter
+}
+
 export async function getClerkToken(): Promise<string | null> {
+    if (clerkTokenGetter) {
+        return clerkTokenGetter()
+    }
+
     const clerk = (
         window as unknown as {
             Clerk?: {
