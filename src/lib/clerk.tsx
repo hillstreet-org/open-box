@@ -29,7 +29,10 @@ const LazyClerkControls = publishableKey
       )
     : null
 
-class ClerkBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
+class ClerkBoundary extends Component<
+    { children: ReactNode; fallback: ReactNode },
+    { failed: boolean }
+> {
     state = { failed: false }
 
     static getDerivedStateFromError() {
