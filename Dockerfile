@@ -16,6 +16,5 @@ RUN chmod 0755 /usr/local/bin/open-box-entrypoint
 ENV PORT=5572
 ENV API_PORT=5573
 EXPOSE 5572 5573
-VOLUME ["/config/rclone", "/data"]
 
 ENTRYPOINT ["/usr/local/bin/open-box-entrypoint"]
