@@ -1,3 +1,6 @@
+# Pin the official rclone engine to a stable upstream release.
+ARG RCLONE_VERSION=1.76.1
+
 # Build the Rclone Web frontend.
 FROM node:24-alpine AS frontend
 WORKDIR /app
@@ -7,7 +10,7 @@ COPY . .
 RUN npm run build
 
 # Use the official Rclone image for the persistent Rclone runtime.
-FROM rclone/rclone:latest
+FROM rclone/rclone:${RCLONE_VERSION}
 WORKDIR /app
 COPY --from=frontend /app/dist /app/dist
 COPY docker/entrypoint.sh /usr/local/bin/open-box-entrypoint
