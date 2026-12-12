@@ -6,7 +6,7 @@ import { toast } from 'sonner'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
-import { ClerkControls, ClerkGate } from '@/lib/clerk'
+import { ClerkControls, ClerkGate, ClerkSignedInOnly } from '@/lib/clerk'
 import { LANGUAGES, type Language, type TranslationKey, useT } from '@/lib/i18n'
 import { clearAuthSession, useStore } from '@/lib/store'
 import { cn } from '@/lib/ui'
@@ -195,16 +195,18 @@ export function App() {
                     </nav>
                     <div className="ml-auto flex items-center gap-2">
                         {latestVersion && (
-                            <button
-                                type="button"
-                                onClick={() => handleRcloneUpdate()}
-                                disabled={updateMutation.isPending}
-                                className="px-3 py-1.5 text-sm text-blue-800 transition-colors hover:bg-muted hover:text-blue-700 disabled:opacity-50"
-                            >
-                                {updateMutation.isPending
-                                    ? t('app.updating')
-                                    : t('app.updateAvailable')}
-                            </button>
+                            <ClerkSignedInOnly>
+                                <button
+                                    type="button"
+                                    onClick={() => handleRcloneUpdate()}
+                                    disabled={updateMutation.isPending}
+                                    className="px-3 py-1.5 text-sm text-blue-800 transition-colors hover:bg-muted hover:text-blue-700 disabled:opacity-50"
+                                >
+                                    {updateMutation.isPending
+                                        ? t('app.updating')
+                                        : t('app.updateAvailable')}
+                                </button>
+                            </ClerkSignedInOnly>
                         )}
                         <ClerkControls />
                         {hasAuthCredentials && (
