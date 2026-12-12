@@ -36,3 +36,22 @@ A separate Rclone Web runtime must have its own persistent configuration volume 
 - `npm test` (requires the Rclone executable and Playwright Chromium)
 - `docker build -t open-box:rclone-web .`
 - Start only in a disposable test environment with temporary credentials and test data.
+
+## Cloudflare static frontend
+
+The Vite frontend can be deployed as Cloudflare Worker static assets using `wrangler.jsonc`:
+
+- Worker name: `open-box-web`.
+- Static asset directory: `./dist`.
+- SPA fallback: enabled for client-side routes.
+- Default deployment hostname: `open-box-web.<account-subdomain>.workers.dev`.
+- No custom domain or DNS record is attached by this configuration.
+- `npm run deploy:cloudflare:preview` deploys the preview worker `open-box-web-preview`; `npm run deploy:cloudflare` targets `open-box-web`.
+
+Static asset hosting is separate from the Rclone runtime. The browser UI still needs an authenticated Rclone RC endpoint. Do not put RC credentials in Worker variables, frontend bundles, D1, or source control, and do not expose the RC API directly. A private gateway or Cloudflare Access-protected path to a persistent Rclone service is required for production use.
+
+Cloudflare Workers Free can serve static assets, but it does not provide free persistent container compute. Cloudflare Containers require the Workers Paid plan. Docker Hub stores and distributes the image; it does not run it. Do not treat either static hosting or an image registry as the Rclone execution host.
+
+## Official rclone engine pin
+
+The Dockerfile uses the official `rclone/rclone` image pinned to `1.76.1`. Update `RCLONE_VERSION` only after checking the official rclone changelog, release notes, and compatibility tests. Keep upstream rclone and `rclone/rclone-web` as canonical upstreams; HillStreet changes remain in this repository and are proposed through reviewed PRs.
