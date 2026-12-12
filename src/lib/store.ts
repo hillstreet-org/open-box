@@ -47,6 +47,14 @@ export const useStore = create<Store>()(
                 language,
                 checkRemoteUsage,
             }),
+            merge: (persisted, current) => {
+                const saved = (persisted ?? {}) as Partial<PersistedStore>
+                return {
+                    ...current,
+                    ...saved,
+                    url: saved.url || current.url,
+                }
+            },
         }
     )
 )
