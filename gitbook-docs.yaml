@@ -1,0 +1,23 @@
+$schema: https://api.gitbook.com/gitbook-docs.yaml
+site:
+  title: Open Box
+  structure:
+    - type: section
+      key: section-open-box
+      title: Open Box
+      path: open-box
+      default: true
+      children:
+        - type: space
+          key: space-overview
+          title: Overview
+          path: overview
+          default: true
+          content:
+            directory: .
+        - type: space
+          key: space-documentation
+          title: Documentation
+          path: documentation
+          content:
+            directory: ./docs
