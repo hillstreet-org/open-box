@@ -5,7 +5,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { ClerkControls } from '@/lib/clerk'
+import { ClerkControls, ClerkSignInPanel } from '@/lib/clerk'
 import { useT } from '@/lib/i18n'
 import { clearPersistedQueryCache } from '@/lib/query'
 import { useStore } from '@/lib/store'
@@ -240,11 +240,7 @@ export function LoginPage() {
         return (
             <div className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-background px-4">
                 <div className="relative w-full max-w-sm text-center">
-                    <h1 className="text-lg font-semibold">{t('app.clerkGateTitle')}</h1>
-                    <p className="mt-2 text-sm text-muted-foreground">{t('app.clerkGateBody')}</p>
-                    <div className="mt-6 flex justify-center">
-                        <ClerkControls redirectOnSignIn="/" />
-                    </div>
+                    <ClerkSignInPanel />
                     {getAppsBlock}
                 </div>
             </div>

@@ -42,6 +42,49 @@ const LazyClerkControls = publishableKey
       )
     : null
 
+const LazyClerkSignIn = publishableKey
+    ? lazy(() =>
+          import('@clerk/react').then((m) => ({
+              default: () => (
+                  <m.SignIn
+                      routing="path"
+                      path="/login"
+                      signUpUrl="/signup"
+                      fallbackRedirectUrl="/"
+                  />
+              ),
+          }))
+      )
+    : null
+
+const LazyClerkSignUp = publishableKey
+    ? lazy(() =>
+          import('@clerk/react').then((m) => ({
+              default: () => (
+                  <m.SignUp
+                      routing="path"
+                      path="/signup"
+                      signInUrl="/login"
+                      fallbackRedirectUrl="/"
+                  />
+              ),
+          }))
+      )
+    : null
+
+const LazyClerkCallback = publishableKey
+    ? lazy(() =>
+          import('@clerk/react').then((m) => ({
+              default: () => (
+                  <m.AuthenticateWithRedirectCallback
+                      signInFallbackRedirectUrl="/"
+                      signUpFallbackRedirectUrl="/"
+                  />
+              ),
+          }))
+      )
+    : null
+
 function GatePrompt({ signInButton }: { signInButton: ReactNode }) {
     const t = useT()
 
@@ -110,13 +153,21 @@ class ClerkBoundary extends Component<
 }
 
 export function ClerkProviderWrapper({ children }: { children: ReactNode }) {
+    const t = useT()
+
     if (!LazyClerkProvider) {
         return children
     }
 
     return (
         <ClerkBoundary fallback={children}>
-            <Suspense fallback={children}>
+            <Suspense
+                fallback={
+                    <div className="p-8 text-center text-sm text-muted-foreground">
+                        {t('app.clerkLoading')}
+                    </div>
+                }
+            >
                 <LazyClerkProvider>{children}</LazyClerkProvider>
             </Suspense>
         </ClerkBoundary>
@@ -166,6 +217,41 @@ export function ClerkGate({ children }: { children: ReactNode }) {
 
 export function ClerkSignedInOnly({ children }: { children: ReactNode }) {
     return <ClerkOptionalGate mode="signedInOnly">{children}</ClerkOptionalGate>
+}
+
+function ClerkPanel({ lazyComponent }: { lazyComponent: typeof LazyClerkSignIn }) {
+    const t = useT()
+
+    if (!lazyComponent) {
+        return null
+    }
+
+    const Panel = lazyComponent
+    return (
+        <ClerkBoundary fallback={null}>
+            <Suspense
+                fallback={
+                    <div className="p-8 text-center text-sm text-muted-foreground">
+                        {t('app.clerkLoading')}
+                    </div>
+                }
+            >
+                <Panel />
+            </Suspense>
+        </ClerkBoundary>
+    )
+}
+
+export function ClerkSignInPanel() {
+    return <ClerkPanel lazyComponent={LazyClerkSignIn} />
+}
+
+export function ClerkSignUpPanel() {
+    return <ClerkPanel lazyComponent={LazyClerkSignUp} />
+}
+
+export function ClerkAuthCallback() {
+    return <ClerkPanel lazyComponent={LazyClerkCallback} />
 }
 
 export function ClerkControls({ redirectOnSignIn }: { redirectOnSignIn?: string }) {

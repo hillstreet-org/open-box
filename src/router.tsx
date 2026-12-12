@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate, Outlet } from 'react-router-dom'
 import { Spinner } from '@/components/ui/spinner'
 import { useStore } from '@/lib/store'
+import { ClerkCallbackPage, ClerkSignUpPage } from '@/pages/ClerkAuth'
 import { DashboardPage } from '@/pages/Dashboard'
 import { LoginPage } from '@/pages/Login'
 import { MountsPage } from '@/pages/Mounts'
@@ -52,6 +53,14 @@ export const router = createBrowserRouter([
     {
         path: '/login',
         element: <LoginGate />,
+    },
+    {
+        path: '/signup',
+        element: <ClerkSignUpPage />,
+    },
+    {
+        path: '/api/auth/callback',
+        element: <ClerkCallbackPage />,
     },
     {
         element: <AuthGate />,
