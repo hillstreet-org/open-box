@@ -4,28 +4,29 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, "chore/**", "feat/**", "fix/**"]
+    branches: [main, "chore/**", "feat/**", "fix/**", "docs/**"]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: open-box-ci-${{ github.ref }}
+  group: open-box-ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   validate:
+    name: Lint, build and browser tests
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
 
       - name: Install dependencies
@@ -34,11 +35,27 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Build
-        run: npm run build
+      - name: Install current Rclone release for browser tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes unzip
+          curl --fail --silent --show-error https://rclone.org/install.sh | sudo bash
+          rclone version
+          rclone gui --help
 
-      - name: Install Playwright browser
+      - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Test
+      - name: Build and run Playwright tests
         run: npm test
+
+      - name: Upload Playwright diagnostics
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: playwright-results
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
