@@ -56,16 +56,26 @@ function redirectToLogin() {
     window.location.replace('/login?reason=auth')
 }
 
-const clerkApiUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, '')
-const clerkMode = Boolean(clerkApiUrl && import.meta.env.VITE_CLERK_PUBLISHABLE_KEY)
+export const clerkApiUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, '')
+export const clerkMode = Boolean(clerkApiUrl && import.meta.env.VITE_CLERK_PUBLISHABLE_KEY)
 
-async function getClerkToken(): Promise<string | null> {
+export async function getClerkToken(): Promise<string | null> {
     const clerk = (
         window as unknown as {
-            Clerk?: { session?: { getToken?: () => Promise<string | null> } }
+            Clerk?: {
+                loaded?: boolean
+                session?: { getToken?: () => Promise<string | null> }
+            }
         }
     ).Clerk
-    return (await clerk?.session?.getToken?.()) ?? null
+    if (!clerk) {
+        return null
+    }
+    const started = Date.now()
+    while (!clerk.loaded && Date.now() - started < 5000) {
+        await new Promise((resolve) => setTimeout(resolve, 100))
+    }
+    return (await clerk.session?.getToken?.()) ?? null
 }
 
 function resolveAuth({ url, user, pass }: { url: string; user: string; pass: string }) {

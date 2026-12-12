@@ -77,7 +77,7 @@ import { formatBytes } from '@/lib/format'
 import { useT } from '@/lib/i18n'
 import { useStore } from '@/lib/store'
 import { cn } from '@/lib/ui'
-import rclone, { rcloneAsync } from '@/rclone/client'
+import rclone, { clerkApiUrl, clerkMode, getClerkToken, rcloneAsync } from '@/rclone/client'
 import { fetchLocalUsage, fetchRemotesList, fetchRemoteUsage } from '@/rclone/usage'
 
 const IMAGE_EXTS = new Set([
@@ -682,7 +682,8 @@ export function RemotesDetailsPage() {
             files: File[]
         }) => {
             const { url, user, pass } = useStore.getState()
-            const baseUrl = url.trim().replace(/\/+$/, '')
+            const baseUrl = clerkMode && clerkApiUrl ? clerkApiUrl : url.trim().replace(/\/+$/, '')
+            const clerkToken = clerkMode ? await getClerkToken() : null
             const params = new URLSearchParams({
                 fs,
                 remote: currentPath,
@@ -694,10 +695,11 @@ export function RemotesDetailsPage() {
 
                 const response = await fetch(`${baseUrl}/operations/uploadfile?${params}`, {
                     method: 'POST',
-                    headers:
-                        user && pass
-                            ? { Authorization: `Basic ${btoa(`${user}:${pass}`)}` }
-                            : undefined,
+                    headers: clerkToken
+                        ? { Authorization: `Bearer ${clerkToken}` }
+                        : user && pass
+                          ? { Authorization: `Basic ${btoa(`${user}:${pass}`)}` }
+                          : undefined,
                     body: formData,
                 })
 
