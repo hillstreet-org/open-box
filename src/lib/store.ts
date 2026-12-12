@@ -21,7 +21,7 @@ type PersistedStore = Pick<
 export const useStore = create<Store>()(
     persist(
         (): Store => ({
-            url: '',
+            url: import.meta.env.VITE_RC_URL ?? '',
             user: '',
             pass: '',
             bannerDismissed: false,
