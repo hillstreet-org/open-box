@@ -7,7 +7,7 @@ const CLERK_LOAD_TIMEOUT_MS = 10_000
 
 const LazyClerkProvider = publishableKey
     ? lazy(() =>
-          import('@clerk/clerk-react').then((m) => ({
+          import('@clerk/react').then((m) => ({
               default: ({ children }: { children: ReactNode }) => (
                   <m.ClerkProvider publishableKey={publishableKey}>{children}</m.ClerkProvider>
               ),
@@ -17,15 +17,15 @@ const LazyClerkProvider = publishableKey
 
 const LazyClerkControls = publishableKey
     ? lazy(() =>
-          import('@clerk/clerk-react').then((m) => ({
+          import('@clerk/react').then((m) => ({
               default: () => (
                   <>
-                      <m.SignedOut>
+                      <m.Show when="signed-out">
                           <m.SignInButton mode="modal" />
-                      </m.SignedOut>
-                      <m.SignedIn>
+                      </m.Show>
+                      <m.Show when="signed-in">
                           <m.UserButton />
-                      </m.SignedIn>
+                      </m.Show>
                   </>
               ),
           }))
@@ -48,7 +48,7 @@ type ClerkGateMode = 'gate' | 'signedInOnly'
 
 const LazyClerkGate = publishableKey
     ? lazy(() =>
-          import('@clerk/clerk-react').then((m) => ({
+          import('@clerk/react').then((m) => ({
               default: ({
                   children,
                   mode,
@@ -58,30 +58,27 @@ const LazyClerkGate = publishableKey
                   mode: ClerkGateMode
                   onLoaded: () => void
               }) => {
-                  const clerk = m.useClerk()
+                  const auth = m.useAuth()
 
                   useEffect(() => {
-                      if (clerk.loaded) {
+                      if (auth.isLoaded) {
                           onLoaded()
                       }
-                  }, [clerk.loaded, onLoaded])
+                  }, [auth.isLoaded, onLoaded])
 
-                  if (!clerk.loaded) {
+                  if (!auth.isLoaded) {
                       return null
                   }
 
                   if (mode === 'signedInOnly') {
-                      return <m.SignedIn>{children}</m.SignedIn>
+                      return auth.isSignedIn ? children : null
                   }
 
-                  return (
-                      <>
-                          <m.SignedIn>{children}</m.SignedIn>
-                          <m.SignedOut>
-                              <GatePrompt signInButton={<m.SignInButton mode="modal" />} />
-                          </m.SignedOut>
-                      </>
-                  )
+                  if (auth.isSignedIn) {
+                      return children
+                  }
+
+                  return <GatePrompt signInButton={<m.SignInButton mode="modal" />} />
               },
           }))
       )
