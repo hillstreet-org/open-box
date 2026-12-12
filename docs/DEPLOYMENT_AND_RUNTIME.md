@@ -101,3 +101,9 @@ Browser storage warning: opening a remote for editing caches its full configurat
 - `https://rc.open-box.space` remains the authenticated RC API endpoint, unchanged by the split.
 
 Resource naming for future Open-Box infrastructure on Cloudflare (kebab-case, project `open-box`): R2 storage `open-box-os`, Workers KV `open-box-wk`, D1 database `open-box-db`, Artifacts `open-box-af`, Secrets Store `master-ss`, Analytics Engine `open-box-ae`, Workers `{project}-{purpose}-worker`. Create resources only when a feature needs them; the existing Pages project name `open-box` is retained because the deploy hook is bound to it.
+
+## Client login flow (Clerk only)
+
+- `https://app.open-box.space` is for client customers. There is no rclone username/password form in the client flow: write `VITE_API_URL` (API Worker) together with `VITE_CLERK_PUBLISHABLE_KEY` in the Pages build env, and the login page shows Clerk sign-in only. After Clerk sign-in the client lands directly on the app at `/`.
+- API calls go to Worker `open-box-api-worker` at `https://api.open-box.space` with the Clerk session token as a Bearer token. The Worker verifies the token against Clerk JWKS (RS256; `iss`, `exp`, `nbf`, and `azp` when present), then proxies to `https://rc.open-box.space` injecting the rclone Basic credentials from Worker secrets (`RC_USER`, `RC_PASS`). Those secrets exist only in the Worker secret store and the host `runtime.env`.
+- Builds without `VITE_API_URL` keep the previous direct-to-RC flow with the rclone login form (operator/debug mode).

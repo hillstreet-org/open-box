@@ -1,0 +1,17 @@
+{
+    "$schema": "../node_modules/wrangler/config-schema.json",
+    "name": "open-box-api-worker",
+    "account_id": "c0e6bd9a7249856cb8497e7fe340e7ce",
+    "main": "src/index.ts",
+    "compatibility_date": "2025-09-01",
+    "workers_dev": true,
+    "vars": {
+        "RC_ORIGIN": "https://rc.open-box.space"
+    },
+    "routes": [
+        {
+            "pattern": "api.open-box.space",
+            "custom_domain": true
+        }
+    ]
+}

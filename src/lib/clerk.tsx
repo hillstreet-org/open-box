@@ -18,16 +18,26 @@ const LazyClerkProvider = publishableKey
 const LazyClerkControls = publishableKey
     ? lazy(() =>
           import('@clerk/react').then((m) => ({
-              default: () => (
-                  <>
-                      <m.Show when="signed-out">
-                          <m.SignInButton mode="modal" />
-                      </m.Show>
-                      <m.Show when="signed-in">
-                          <m.UserButton />
-                      </m.Show>
-                  </>
-              ),
+              default: ({ redirectOnSignIn }: { redirectOnSignIn?: string }) => {
+                  const auth = m.useAuth()
+
+                  useEffect(() => {
+                      if (auth.isLoaded && auth.isSignedIn && redirectOnSignIn) {
+                          window.location.assign(redirectOnSignIn)
+                      }
+                  }, [auth.isLoaded, auth.isSignedIn, redirectOnSignIn])
+
+                  return (
+                      <>
+                          <m.Show when="signed-out">
+                              <m.SignInButton mode="modal" />
+                          </m.Show>
+                          <m.Show when="signed-in">
+                              <m.UserButton />
+                          </m.Show>
+                      </>
+                  )
+              },
           }))
       )
     : null
@@ -158,7 +168,7 @@ export function ClerkSignedInOnly({ children }: { children: ReactNode }) {
     return <ClerkOptionalGate mode="signedInOnly">{children}</ClerkOptionalGate>
 }
 
-export function ClerkControls() {
+export function ClerkControls({ redirectOnSignIn }: { redirectOnSignIn?: string }) {
     if (!LazyClerkControls) {
         return null
     }
@@ -166,7 +176,7 @@ export function ClerkControls() {
     return (
         <ClerkBoundary fallback={null}>
             <Suspense fallback={null}>
-                <LazyClerkControls />
+                <LazyClerkControls redirectOnSignIn={redirectOnSignIn} />
             </Suspense>
         </ClerkBoundary>
     )
