@@ -113,11 +113,13 @@ function createClient({ url, user, pass }: { url: string; user: string; pass: st
             baseUrl: url,
             fetch: async (input: RequestInfo | URL, init?: RequestInit) => {
                 const token = await getClerkToken()
-                const headers = new Headers(init?.headers)
-                if (token) {
-                    headers.set('Authorization', `Bearer ${token}`)
+                const request = input instanceof Request ? input : new Request(input, init)
+                if (!token) {
+                    return fetch(request)
                 }
-                return fetch(input, { ...init, headers })
+                const headers = new Headers(request.headers)
+                headers.set('Authorization', `Bearer ${token}`)
+                return fetch(new Request(request, { headers }))
             },
         } as Parameters<typeof createRCDClient>[0])
     }
