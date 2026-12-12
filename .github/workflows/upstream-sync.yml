@@ -1,0 +1,45 @@
+name: Upstream Sync
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: open-box-upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  propose-sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout HillStreet main
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Fetch canonical upstream
+        run: |
+          git remote add upstream https://github.com/rclone/rclone-web.git
+          git fetch upstream main --tags
+
+      - name: Create reviewed sync branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          BRANCH="upstream-sync/$(date -u +%Y-%m-%d)-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH" origin/main
+          git merge --no-ff --no-edit upstream/main -m "chore: sync rclone-web upstream"
+          git push --set-upstream origin "$BRANCH"
+          gh pr create \
+            --base main \
+            --head "$BRANCH" \
+            --title "chore: sync rclone-web upstream" \
+            --body "Automated upstream synchronization proposal. Review all application, dependency, workflow, and branding changes. This workflow never merges or deploys."
