@@ -1,0 +1,38 @@
+# Open Box deployment and runtime boundaries
+
+## Repository identity
+
+This repository is the HillStreet fork of `rclone/rclone-web`. It contains the Rclone Web browser interface. The application requires a running Rclone process; a static Cloudflare Worker or Pages deployment alone cannot provide the Rclone RC API or persistent local configuration.
+
+## Container
+
+The root Dockerfile builds the web frontend with Node.js and runs it with the official Rclone container image. The runtime requires:
+
+- `RCLONE_GUI_USER` and `RCLONE_GUI_PASS` supplied as runtime secrets.
+- Persistent `/config/rclone` for Rclone remote configuration.
+- Persistent `/data` for any data deliberately made available to the container.
+- Application port 5572 and Rclone API port 5573.
+
+The Compose example binds the API port to loopback by default. Do not expose the Rclone API publicly without an authenticated, network-restricted design. Do not commit runtime credentials or Rclone configuration.
+
+## Cloudflare boundary
+
+Cloudflare DNS and proxying can front the public web endpoint. Cloudflare Pages/Workers can host static assets or proxy suitable HTTP traffic, but do not replace the persistent Rclone process, mounted volumes, or Rclone RC API. Keep the Rclone API private to the application network or a protected access layer.
+
+## Existing production resource warning
+
+The existing Railway project named `open-box` currently runs the image `hillstreet/open-box:main-034feaa`, starts `/entrypoint.sh server`, mounts a 50 GB volume at `/opt/openlist/data`, and serves the custom domain `open-box.space` on port 5244. Its runtime logs identify OpenList. This is not the Rclone Web runtime defined by this repository.
+
+Do not attach this repository's container to that existing service or repurpose its volume until the product/runtime ownership is deliberately reconciled. Preserve the current service, volume, environment variables, and domain.
+
+## Deployment gate
+
+A separate Rclone Web runtime must have its own persistent configuration volume and explicitly supplied runtime credentials. Deploy only after confirming the intended product, service, storage, domain, and operating-cost budget. No deployment is triggered by this documentation or by the container build workflow.
+
+## Validation
+
+- `npm ci`
+- `npm run lint`
+- `npm test` (requires the Rclone executable and Playwright Chromium)
+- `docker build -t open-box:rclone-web .`
+- Start only in a disposable test environment with temporary credentials and test data.
