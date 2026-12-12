@@ -5,11 +5,15 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { ClerkControls } from '@/lib/clerk'
+import { ClerkControls, ClerkSignInPanel } from '@/lib/clerk'
 import { useT } from '@/lib/i18n'
 import { clearPersistedQueryCache } from '@/lib/query'
 import { useStore } from '@/lib/store'
 import { isAuthFailureError, validateConnection } from '@/rclone/client'
+
+const clerkMode = Boolean(
+    import.meta.env.VITE_API_URL && import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
+)
 
 function parseBooleanParam(value: string | null): boolean | undefined {
     if (value === 'true') {
@@ -184,6 +188,65 @@ export function LoginPage() {
         return loginSearchState.reason === 'auth' ? t('login.sessionExpired') : ''
     }, [loginSearchState.reason, t])
 
+    const getAppsBlock = (
+        <div className="mt-4 text-center text-xs text-muted-foreground">
+            <p className="mb-1.5 font-medium">{t('login.getAppsTitle')}</p>
+            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+                <a
+                    className="underline-offset-2 hover:underline"
+                    href="https://github.com/rclone/rclone-ui/releases/latest/download/Rclone-UI-macos-arm64.dmg"
+                    rel="noreferrer"
+                    target="_blank"
+                >
+                    {t('login.getAppsMac')}
+                </a>
+                <a
+                    className="underline-offset-2 hover:underline"
+                    href="https://github.com/rclone/rclone-ui/releases/latest/download/Rclone-UI-windows-x64-setup.exe"
+                    rel="noreferrer"
+                    target="_blank"
+                >
+                    {t('login.getAppsWindows')}
+                </a>
+                <a
+                    className="underline-offset-2 hover:underline"
+                    href="https://github.com/rclone/rclone-ui/releases/latest/download/Rclone-UI-linux-x86_64.AppImage"
+                    rel="noreferrer"
+                    target="_blank"
+                >
+                    {t('login.getAppsLinux')}
+                </a>
+                <a
+                    className="underline-offset-2 hover:underline"
+                    href="https://rcloneui.com/#get"
+                    rel="noreferrer"
+                    target="_blank"
+                >
+                    {t('login.getAppsMobile')}
+                </a>
+                <a
+                    className="underline-offset-2 hover:underline"
+                    href="https://github.com/rclone/rclone-ui/releases"
+                    rel="noreferrer"
+                    target="_blank"
+                >
+                    {t('login.getAppsAll')}
+                </a>
+            </div>
+        </div>
+    )
+
+    if (clerkMode) {
+        return (
+            <div className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-background px-4">
+                <div className="relative w-full max-w-sm text-center">
+                    <ClerkSignInPanel />
+                    {getAppsBlock}
+                </div>
+            </div>
+        )
+    }
+
     return (
         <div className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-background px-4">
             {/* Animated background blobs */}
@@ -311,51 +374,7 @@ export function LoginPage() {
                         </form>
                     </CardContent>
                 </Card>
-                <div className="mt-4 text-center text-xs text-muted-foreground">
-                    <p className="mb-1.5 font-medium">{t('login.getAppsTitle')}</p>
-                    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
-                        <a
-                            className="underline-offset-2 hover:underline"
-                            href="https://github.com/rclone/rclone-ui/releases/latest/download/Rclone-UI-macos-arm64.dmg"
-                            rel="noreferrer"
-                            target="_blank"
-                        >
-                            {t('login.getAppsMac')}
-                        </a>
-                        <a
-                            className="underline-offset-2 hover:underline"
-                            href="https://github.com/rclone/rclone-ui/releases/latest/download/Rclone-UI-windows-x64-setup.exe"
-                            rel="noreferrer"
-                            target="_blank"
-                        >
-                            {t('login.getAppsWindows')}
-                        </a>
-                        <a
-                            className="underline-offset-2 hover:underline"
-                            href="https://github.com/rclone/rclone-ui/releases/latest/download/Rclone-UI-linux-x86_64.AppImage"
-                            rel="noreferrer"
-                            target="_blank"
-                        >
-                            {t('login.getAppsLinux')}
-                        </a>
-                        <a
-                            className="underline-offset-2 hover:underline"
-                            href="https://rcloneui.com/#get"
-                            rel="noreferrer"
-                            target="_blank"
-                        >
-                            {t('login.getAppsMobile')}
-                        </a>
-                        <a
-                            className="underline-offset-2 hover:underline"
-                            href="https://github.com/rclone/rclone-ui/releases"
-                            rel="noreferrer"
-                            target="_blank"
-                        >
-                            {t('login.getAppsAll')}
-                        </a>
-                    </div>
-                </div>
+                {getAppsBlock}
                 <div className="mt-3 flex justify-center">
                     <ClerkControls />
                 </div>

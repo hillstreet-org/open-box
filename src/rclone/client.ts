@@ -56,7 +56,33 @@ function redirectToLogin() {
     window.location.replace('/login?reason=auth')
 }
 
+export const clerkApiUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, '')
+export const clerkMode = Boolean(clerkApiUrl && import.meta.env.VITE_CLERK_PUBLISHABLE_KEY)
+
+export async function getClerkToken(): Promise<string | null> {
+    const clerk = (
+        window as unknown as {
+            Clerk?: {
+                loaded?: boolean
+                session?: { getToken?: () => Promise<string | null> }
+            }
+        }
+    ).Clerk
+    if (!clerk) {
+        return null
+    }
+    const started = Date.now()
+    while (!clerk.loaded && Date.now() - started < 5000) {
+        await new Promise((resolve) => setTimeout(resolve, 100))
+    }
+    return (await clerk.session?.getToken?.()) ?? null
+}
+
 function resolveAuth({ url, user, pass }: { url: string; user: string; pass: string }) {
+    if (clerkMode && clerkApiUrl) {
+        return { url: clerkApiUrl, user: '', pass: '' }
+    }
+
     const normalizedUrl = url.trim().replace(/\/+$/, '')
     const normalizedUser = user.trim()
 
@@ -72,6 +98,20 @@ function resolveAuth({ url, user, pass }: { url: string; user: string; pass: str
 }
 
 function createClient({ url, user, pass }: { url: string; user: string; pass: string }) {
+    if (clerkMode) {
+        return createRCDClient({
+            baseUrl: url,
+            fetch: async (input: RequestInfo | URL, init?: RequestInit) => {
+                const token = await getClerkToken()
+                const headers = new Headers(init?.headers)
+                if (token) {
+                    headers.set('Authorization', `Bearer ${token}`)
+                }
+                return fetch(input, { ...init, headers })
+            },
+        } as Parameters<typeof createRCDClient>[0])
+    }
+
     return createRCDClient({
         baseUrl: url,
         headers: user && pass ? { Authorization: `Basic ${btoa(`${user}:${pass}`)}` } : undefined,
@@ -166,13 +206,16 @@ export async function rcloneUploadFile({
     const formData = new FormData()
     formData.append('file', new Blob([contents], { type: 'text/plain' }), filename)
 
+    const clerkToken = clerkMode ? await getClerkToken() : null
+
     try {
         const response = await fetch(url, {
             method: 'POST',
-            headers:
-                auth.user && auth.pass
-                    ? { Authorization: `Basic ${btoa(`${auth.user}:${auth.pass}`)}` }
-                    : undefined,
+            headers: clerkToken
+                ? { Authorization: `Bearer ${clerkToken}` }
+                : auth.user && auth.pass
+                  ? { Authorization: `Basic ${btoa(`${auth.user}:${auth.pass}`)}` }
+                  : undefined,
             body: formData,
         })
 

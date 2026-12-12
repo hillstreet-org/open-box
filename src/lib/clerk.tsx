@@ -18,15 +18,68 @@ const LazyClerkProvider = publishableKey
 const LazyClerkControls = publishableKey
     ? lazy(() =>
           import('@clerk/react').then((m) => ({
+              default: ({ redirectOnSignIn }: { redirectOnSignIn?: string }) => {
+                  const auth = m.useAuth()
+
+                  useEffect(() => {
+                      if (auth.isLoaded && auth.isSignedIn && redirectOnSignIn) {
+                          window.location.assign(redirectOnSignIn)
+                      }
+                  }, [auth.isLoaded, auth.isSignedIn, redirectOnSignIn])
+
+                  return (
+                      <>
+                          <m.Show when="signed-out">
+                              <m.SignInButton mode="modal" />
+                          </m.Show>
+                          <m.Show when="signed-in">
+                              <m.UserButton />
+                          </m.Show>
+                      </>
+                  )
+              },
+          }))
+      )
+    : null
+
+const LazyClerkSignIn = publishableKey
+    ? lazy(() =>
+          import('@clerk/react').then((m) => ({
               default: () => (
-                  <>
-                      <m.Show when="signed-out">
-                          <m.SignInButton mode="modal" />
-                      </m.Show>
-                      <m.Show when="signed-in">
-                          <m.UserButton />
-                      </m.Show>
-                  </>
+                  <m.SignIn
+                      routing="path"
+                      path="/login"
+                      signUpUrl="/signup"
+                      fallbackRedirectUrl="/"
+                  />
+              ),
+          }))
+      )
+    : null
+
+const LazyClerkSignUp = publishableKey
+    ? lazy(() =>
+          import('@clerk/react').then((m) => ({
+              default: () => (
+                  <m.SignUp
+                      routing="path"
+                      path="/signup"
+                      signInUrl="/login"
+                      fallbackRedirectUrl="/"
+                  />
+              ),
+          }))
+      )
+    : null
+
+const LazyClerkCallback = publishableKey
+    ? lazy(() =>
+          import('@clerk/react').then((m) => ({
+              default: () => (
+                  <m.AuthenticateWithRedirectCallback
+                      signInFallbackRedirectUrl="/"
+                      signUpFallbackRedirectUrl="/"
+                  />
               ),
           }))
       )
@@ -100,13 +153,21 @@ class ClerkBoundary extends Component<
 }
 
 export function ClerkProviderWrapper({ children }: { children: ReactNode }) {
+    const t = useT()
+
     if (!LazyClerkProvider) {
         return children
     }
 
     return (
         <ClerkBoundary fallback={children}>
-            <Suspense fallback={children}>
+            <Suspense
+                fallback={
+                    <div className="p-8 text-center text-sm text-muted-foreground">
+                        {t('app.clerkLoading')}
+                    </div>
+                }
+            >
                 <LazyClerkProvider>{children}</LazyClerkProvider>
             </Suspense>
         </ClerkBoundary>
@@ -158,7 +219,42 @@ export function ClerkSignedInOnly({ children }: { children: ReactNode }) {
     return <ClerkOptionalGate mode="signedInOnly">{children}</ClerkOptionalGate>
 }
 
-export function ClerkControls() {
+function ClerkPanel({ lazyComponent }: { lazyComponent: typeof LazyClerkSignIn }) {
+    const t = useT()
+
+    if (!lazyComponent) {
+        return null
+    }
+
+    const Panel = lazyComponent
+    return (
+        <ClerkBoundary fallback={null}>
+            <Suspense
+                fallback={
+                    <div className="p-8 text-center text-sm text-muted-foreground">
+                        {t('app.clerkLoading')}
+                    </div>
+                }
+            >
+                <Panel />
+            </Suspense>
+        </ClerkBoundary>
+    )
+}
+
+export function ClerkSignInPanel() {
+    return <ClerkPanel lazyComponent={LazyClerkSignIn} />
+}
+
+export function ClerkSignUpPanel() {
+    return <ClerkPanel lazyComponent={LazyClerkSignUp} />
+}
+
+export function ClerkAuthCallback() {
+    return <ClerkPanel lazyComponent={LazyClerkCallback} />
+}
+
+export function ClerkControls({ redirectOnSignIn }: { redirectOnSignIn?: string }) {
     if (!LazyClerkControls) {
         return null
     }
@@ -166,7 +262,7 @@ export function ClerkControls() {
     return (
         <ClerkBoundary fallback={null}>
             <Suspense fallback={null}>
-                <LazyClerkControls />
+                <LazyClerkControls redirectOnSignIn={redirectOnSignIn} />
             </Suspense>
         </ClerkBoundary>
     )
