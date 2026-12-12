@@ -1,3 +1,4 @@
+import { Building2Icon } from 'lucide-react'
 import { Component, lazy, type ReactNode, Suspense, useCallback, useEffect, useState } from 'react'
 import { useT } from '@/lib/i18n'
 import { setClerkTokenGetter } from '@/rclone/client'
@@ -22,7 +23,7 @@ const LazyClerkProvider = publishableKey
 
               return {
                   default: ({ children }: { children: ReactNode }) => (
-                      <m.ClerkProvider publishableKey={publishableKey}>
+                      <m.ClerkProvider publishableKey={publishableKey} afterSignOutUrl="/login">
                           <TokenBridge />
                           {children}
                       </m.ClerkProvider>
@@ -37,6 +38,7 @@ const LazyClerkControls = publishableKey
           import('@clerk/react').then((m) => ({
               default: ({ redirectOnSignIn }: { redirectOnSignIn?: string }) => {
                   const auth = m.useAuth()
+                  const clerk = m.useClerk()
 
                   useEffect(() => {
                       if (auth.isLoaded && auth.isSignedIn && redirectOnSignIn) {
@@ -51,8 +53,17 @@ const LazyClerkControls = publishableKey
                           </m.Show>
                           <m.Show when="signed-in">
                               <>
-                                  <m.OrganizationSwitcher hidePersonal />
-                                  <m.UserButton />
+                                  <m.UserButton>
+                                      <m.UserButton.MenuItems>
+                                          <m.UserButton.Action label="manageAccount" />
+                                          <m.UserButton.Action
+                                              label="Organization"
+                                              labelIcon={<Building2Icon className="size-4" />}
+                                              onClick={() => clerk.openOrganizationProfile()}
+                                          />
+                                          <m.UserButton.Action label="signOut" />
+                                      </m.UserButton.MenuItems>
+                                  </m.UserButton>
                               </>
                           </m.Show>
                       </>
