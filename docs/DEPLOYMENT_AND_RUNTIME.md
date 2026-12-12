@@ -97,7 +97,7 @@ Browser storage warning: opening a remote for editing caches its full configurat
 ## Public landing and app domains
 
 - `https://open-box.space` is the public landing page. It is served by Worker `open-box-landing-worker` from the static assets in `landing/public`, using the naming standard `{project}-{purpose}-worker`. Deploys run from `.github/workflows/landing-deploy.yml` when `landing/**` changes on `main`.
-- `https://app.open-box.space` is the application (Cloudflare Pages project `open-box`): rclone RC login, then the Clerk sign-in gate, then the dashboard. Bookmarks and saved RC URLs that pointed at the apex must move to the `app.` subdomain.
+- `https://app.open-box.space` is the application (Cloudflare Pages project `open-box-app`, custom domain `app.open-box.space`): rclone RC login, then the Clerk sign-in gate, then the dashboard. Production env vars mirror the `open-box` project (`VITE_RC_URL`, `VITE_SENTRY_DSN`, `VITE_CLERK_PUBLISHABLE_KEY`), and merges deploy via the `PAGES_APP_DEPLOY_HOOK` secret. Bookmarks and saved RC URLs that pointed at the apex must move to the `app.` subdomain. The older `open-box` Pages project no longer owns the apex domain.
 - `https://rc.open-box.space` remains the authenticated RC API endpoint, unchanged by the split.
 
 Resource naming for future Open-Box infrastructure on Cloudflare (kebab-case, project `open-box`): R2 storage `open-box-os`, Workers KV `open-box-wk`, D1 database `open-box-db`, Artifacts `open-box-af`, Secrets Store `master-ss`, Analytics Engine `open-box-ae`, Workers `{project}-{purpose}-worker`. Create resources only when a feature needs them; the existing Pages project name `open-box` is retained because the deploy hook is bound to it.
