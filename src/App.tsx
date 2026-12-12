@@ -6,7 +6,7 @@ import { toast } from 'sonner'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
-import { ClerkControls } from '@/lib/clerk'
+import { ClerkControls, ClerkGate } from '@/lib/clerk'
 import { LANGUAGES, type Language, type TranslationKey, useT } from '@/lib/i18n'
 import { clearAuthSession, useStore } from '@/lib/store'
 import { cn } from '@/lib/ui'
@@ -223,7 +223,9 @@ export function App() {
             </header>
 
             <main className="mx-auto flex min-h-0 w-full flex-1 flex-col overflow-y-auto overscroll-none">
-                <Outlet />
+                <ClerkGate>
+                    <Outlet />
+                </ClerkGate>
 
                 {footerMessageKey ? (
                     <footer className="mt-auto group shrink-0 px-6 py-4 text-center text-sm text-muted-foreground flex justify-center gap-1.5 items-center">
