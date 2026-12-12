@@ -84,11 +84,12 @@ This deployment remains the browser frontend plus the authenticated RC endpoint 
 
 ## Cloud storage sign-in without your own client ID
 
-Most providers in the New remote wizard can be authorized without creating your own developer app:
+The web wizard only collects provider fields and submits them to the RC (`/config/create`); it does not run the provider authorization flow itself. Authorize on the machine that runs rclone, then paste the token into the wizard:
 
-1. Log in to this web UI, open Remotes and start a new remote.
-2. Choose the provider (for example Google Drive) and leave the client ID and client secret fields blank.
-3. Follow the authorization link in the wizard, sign in to the provider in your browser, and complete the consent step. Paste the returned code back if the wizard asks for it.
-4. Save the remote. The provider token is stored only in the rclone configuration on the host (`rclone.conf`), never in the browser bundle or this repository.
+1. On the host machine, run `rclone authorize drive` (replace `drive` with the provider type). Sign in to the provider in the host browser and copy the token JSON it prints. The official Rclone UI desktop app on the host can do the same authorization.
+2. In this web UI, start a new remote, choose the provider, leave the client ID and client secret fields blank to use rclone's built-in default client, paste the token, and save.
+3. The token is stored in the rclone configuration on the host (`rclone.conf`), never in the browser bundle or this repository.
 
-Caveats: the blank-fields flow uses rclone's built-in default client, so the provider may show an unverified-app warning and may apply stricter rate limits. Some providers or scopes require your own client; creating one in the provider developer console is free, then fill the client ID and secret fields in the wizard. Never commit client secrets or tokens.
+Caveats: the blank-fields flow uses rclone's built-in default client, so the provider may show an unverified-app warning and may apply stricter rate limits. Some providers or scopes require your own client; creating one in the provider developer console is free, then run `rclone authorize` with it and fill the fields in the wizard. Never commit client secrets or tokens.
+
+Browser storage warning: opening a remote for editing caches its full configuration in this browser's local storage (query cache, up to 30 days), which includes the token field. Avoid editing remotes on shared devices, or clear site data for this origin when finished.
