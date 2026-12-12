@@ -1,0 +1,28 @@
+name: Pages deploy
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Trigger Cloudflare Pages deploy hook
+        env:
+          PAGES_DEPLOY_HOOK: ${{ secrets.PAGES_DEPLOY_HOOK }}
+        run: |
+          set -euo pipefail
+          if [ -z "${PAGES_DEPLOY_HOOK}" ]; then
+            echo "::error::PAGES_DEPLOY_HOOK secret is missing"
+            exit 1
+          fi
+          curl --fail --silent --show-error --max-time 30 -X POST "$PAGES_DEPLOY_HOOK"
