@@ -93,3 +93,11 @@ The web wizard only collects provider fields and submits them to the RC (`/confi
 Caveats: the blank-fields flow uses rclone's built-in default client, so the provider may show an unverified-app warning and may apply stricter rate limits. Some providers or scopes require your own client; creating one in the provider developer console is free, then run `rclone authorize` with it and fill the fields in the wizard. Never commit client secrets or tokens.
 
 Browser storage warning: opening a remote for editing caches its full configuration in this browser's local storage (query cache, up to 30 days), which includes the token field. Avoid editing remotes on shared devices, or clear site data for this origin when finished.
+
+## Public landing and app domains
+
+- `https://open-box.space` is the public landing page. It is served by Worker `open-box-landing-worker` from the static assets in `landing/public`, using the naming standard `{project}-{purpose}-worker`. Deploys run from `.github/workflows/landing-deploy.yml` when `landing/**` changes on `main`.
+- `https://app.open-box.space` is the application (Cloudflare Pages project `open-box`): rclone RC login, then the Clerk sign-in gate, then the dashboard. Bookmarks and saved RC URLs that pointed at the apex must move to the `app.` subdomain.
+- `https://rc.open-box.space` remains the authenticated RC API endpoint, unchanged by the split.
+
+Resource naming for future Open-Box infrastructure on Cloudflare (kebab-case, project `open-box`): R2 storage `open-box-os`, Workers KV `open-box-wk`, D1 database `open-box-db`, Artifacts `open-box-af`, Secrets Store `master-ss`, Analytics Engine `open-box-ae`, Workers `{project}-{purpose}-worker`. Create resources only when a feature needs them; the existing Pages project name `open-box` is retained because the deploy hook is bound to it.

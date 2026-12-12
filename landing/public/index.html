@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Open Box — Rclone Web UI</title>
+    <meta
+      name="description"
+      content="Open Box is a web interface for rclone: browse, copy, sync, mount and share files across more than 70 kinds of storage."
+    />
+    <link rel="icon" href="https://open-box.space/icon.svg" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0a0f1a;
+        --panel: #111827;
+        --text: #f3f4f6;
+        --muted: #9ca3af;
+        --accent: #3b82f6;
+        --border: #1f2937;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.55;
+      }
+      a { color: inherit; }
+      .wrap { max-width: 1024px; margin: 0 auto; padding: 0 20px; }
+      header {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 18px 0; border-bottom: 1px solid var(--border);
+      }
+      .brand { font-weight: 700; font-size: 18px; text-decoration: none; }
+      .btn {
+        display: inline-block; padding: 10px 18px; border-radius: 10px;
+        background: var(--accent); color: #fff; text-decoration: none; font-weight: 600;
+      }
+      .btn.secondary { background: transparent; border: 1px solid var(--border); color: var(--text); }
+      .hero { padding: 72px 0 48px; text-align: center; }
+      .hero h1 { font-size: clamp(32px, 6vw, 52px); margin: 0 0 14px; letter-spacing: -0.02em; }
+      .hero p { color: var(--muted); font-size: 18px; max-width: 640px; margin: 0 auto 28px; }
+      .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+      .grid {
+        display: grid; gap: 16px; padding: 24px 0 56px;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      }
+      .card {
+        background: var(--panel); border: 1px solid var(--border);
+        border-radius: 14px; padding: 20px;
+      }
+      .card h2 { font-size: 17px; margin: 0 0 8px; }
+      .card p { color: var(--muted); margin: 0; font-size: 15px; }
+      .downloads { padding: 8px 0 64px; text-align: center; }
+      .downloads h2 { margin: 0 0 8px; }
+      .downloads p { color: var(--muted); margin: 0 0 18px; }
+      .links { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+      footer {
+        border-top: 1px solid var(--border); padding: 22px 0 34px;
+        color: var(--muted); font-size: 14px;
+      }
+      footer .row {
+        display: flex; gap: 18px; flex-wrap: wrap; justify-content: space-between;
+      }
+      footer a { text-decoration: none; }
+      footer a:hover { text-decoration: underline; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <a class="brand" href="/">Open Box</a>
+        <a class="btn" href="https://app.open-box.space/login">Sign in</a>
+      </header>
+
+      <main>
+        <section class="hero">
+          <h1>Your files, every cloud, one interface.</h1>
+          <p>
+            Open Box is a web interface for rclone. Browse, copy, sync, mount and
+            share files across more than 70 kinds of storage — no command-line
+            flags required.
+          </p>
+          <div class="cta">
+            <a class="btn" href="https://app.open-box.space/login">Open the app</a>
+            <a class="btn secondary" href="#downloads">Get the desktop &amp; mobile apps</a>
+          </div>
+        </section>
+
+        <section class="grid">
+          <div class="card">
+            <h2>Browse everything in one place</h2>
+            <p>See your computer and every connected remote side by side. Drag files across, then choose Copy or Move.</p>
+          </div>
+          <div class="card">
+            <h2>Move files safely</h2>
+            <p>Copy, Move, Sync and Bisync in plain words. Use a dry run to preview exactly what would change before anything happens.</p>
+          </div>
+          <div class="card">
+            <h2>Sign in once, use everywhere</h2>
+            <p>The web app runs in your browser. Official Rclone UI apps for desktop and mobile connect to the same rclone engine.</p>
+          </div>
+        </section>
+
+        <section class="downloads" id="downloads">
+          <h2>Get the Rclone UI apps</h2>
+          <p>Official desktop and mobile apps from the rclone project.</p>
+          <div class="links">
+            <a class="btn secondary" href="https://github.com/rclone/rclone-ui/releases/latest/download/Rclone-UI-macos-arm64.dmg">macOS</a>
+            <a class="btn secondary" href="https://github.com/rclone/rclone-ui/releases/latest/download/Rclone-UI-windows-x64-setup.exe">Windows</a>
+            <a class="btn secondary" href="https://github.com/rclone/rclone-ui/releases/latest/download/Rclone-UI-linux-x86_64.AppImage">Linux</a>
+            <a class="btn secondary" href="https://rcloneui.com/#get">Android &amp; iPhone</a>
+            <a class="btn secondary" href="https://github.com/rclone/rclone-ui/releases">All releases</a>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <div class="row">
+          <span>Open Box — HillStreet fork of rclone-web</span>
+          <span>
+            <a href="https://github.com/hillstreet-org/open-box">GitHub</a>
+            ·
+            <a href="https://hub.docker.com/r/hillstreet/open-box">Docker Hub</a>
+            ·
+            <a href="https://github.com/hillstreet-org/open-box/tree/main/docs">Documentation</a>
+          </span>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>
