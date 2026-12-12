@@ -310,6 +310,51 @@ export function LoginPage() {
                         </form>
                     </CardContent>
                 </Card>
+                <div className="mt-4 text-center text-xs text-muted-foreground">
+                    <p className="mb-1.5 font-medium">{t('login.getAppsTitle')}</p>
+                    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+                        <a
+                            className="underline-offset-2 hover:underline"
+                            href="https://github.com/rclone/rclone-ui/releases/latest/download/Rclone-UI-macos-arm64.dmg"
+                            rel="noreferrer"
+                            target="_blank"
+                        >
+                            {t('login.getAppsMac')}
+                        </a>
+                        <a
+                            className="underline-offset-2 hover:underline"
+                            href="https://github.com/rclone/rclone-ui/releases/latest/download/Rclone-UI-windows-x64-setup.exe"
+                            rel="noreferrer"
+                            target="_blank"
+                        >
+                            {t('login.getAppsWindows')}
+                        </a>
+                        <a
+                            className="underline-offset-2 hover:underline"
+                            href="https://github.com/rclone/rclone-ui/releases/latest/download/Rclone-UI-linux-x86_64.AppImage"
+                            rel="noreferrer"
+                            target="_blank"
+                        >
+                            {t('login.getAppsLinux')}
+                        </a>
+                        <a
+                            className="underline-offset-2 hover:underline"
+                            href="https://rcloneui.com/#get"
+                            rel="noreferrer"
+                            target="_blank"
+                        >
+                            {t('login.getAppsMobile')}
+                        </a>
+                        <a
+                            className="underline-offset-2 hover:underline"
+                            href="https://github.com/rclone/rclone-ui/releases"
+                            rel="noreferrer"
+                            target="_blank"
+                        >
+                            {t('login.getAppsAll')}
+                        </a>
+                    </div>
+                </div>
             </div>
         </div>
     )

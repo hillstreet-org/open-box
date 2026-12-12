@@ -72,3 +72,23 @@ A successful GitHub CI build does not by itself prove that Pages has deployed. V
 - Interim free runtime: official `rclone gui` v1.76.1 runs on the maintainer Mac under LaunchAgents `space.openbox.rclone` and `space.openbox.cloudflared` (both `caffeinate`-guarded). The existing `open-box-tunnel` exposes only `rc.open-box.space` to `http://127.0.0.1:5573`; a catch-all ingress returns 404. GUI remains on loopback `127.0.0.1:5572`.
 - RC credentials live only in `~/.config/open-box/runtime.env` (mode 600) on that Mac; never commit them. Unauthenticated and wrong-password requests return 401. Remote config persists in `~/.config/open-box/rclone.conf` across restarts.
 - Limitation: this runtime stops when the Mac sleeps or goes offline. Move the same `rclone gui` process (own config volume + credentials) to an always-on free host when one is provisioned; only the tunnel origin changes.
+
+## Desktop and mobile apps
+
+The official Rclone UI desktop and mobile apps are separate products from this web deployment. They are not hosted by Cloudflare Pages or Docker Hub and cannot be merged into this repository. Download them from the official sources linked on the login page and at https://rcloneui.com/#get:
+
+- Desktop: macOS, Windows and Linux builds on the `rclone/rclone-ui` GitHub releases page.
+- Mobile: Android and iPhone/iPad apps linked from https://rcloneui.com/#get (store listings), which connect to an rclone RC endpoint.
+
+This deployment remains the browser frontend plus the authenticated RC endpoint described above.
+
+## Cloud storage sign-in without your own client ID
+
+Most providers in the New remote wizard can be authorized without creating your own developer app:
+
+1. Log in to this web UI, open Remotes and start a new remote.
+2. Choose the provider (for example Google Drive) and leave the client ID and client secret fields blank.
+3. Follow the authorization link in the wizard, sign in to the provider in your browser, and complete the consent step. Paste the returned code back if the wizard asks for it.
+4. Save the remote. The provider token is stored only in the rclone configuration on the host (`rclone.conf`), never in the browser bundle or this repository.
+
+Caveats: the blank-fields flow uses rclone's built-in default client, so the provider may show an unverified-app warning and may apply stricter rate limits. Some providers or scopes require your own client; creating one in the provider developer console is free, then fill the client ID and secret fields in the wizard. Never commit client secrets or tokens.
