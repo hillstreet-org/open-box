@@ -141,3 +141,35 @@ applicable areas fully verified. Remaining items are owner actions (secret
 rotation, retention approval, cleanup authorization, signed-in browser
 check, Notion workspace reconnect, `gh admin:org` approval), not engineering
 gaps.
+
+## 2026-12-16 agent-readiness and service architecture addendum
+
+### Public domains and Workers
+
+| Hostname | Service | Resource | State |
+| --- | --- | --- | --- |
+| open-box.space | Public landing and agent discovery | open-box-landing-worker | Existing Worker extended with sitemap, robots policy, Markdown negotiation, API catalog and Link headers |
+| app.open-box.space | Customer application | Pages open-box-app | Existing, preserved |
+| api.open-box.space | Authenticated application API | open-box-api-worker | Existing Worker extended with public OpenAPI description |
+| mcp.open-box.space | Clerk-protected MCP | open-box-mcp | Existing route and authentication preserved |
+| hooks.open-box.space | Webhook ingress | open-box-hooks-worker | Reserved, health endpoint only; no provider handlers or secrets configured |
+| docs.open-box.space | Curated public documentation | open-box-docs-worker | New static documentation Worker |
+| status.open-box.space | Public status and history | open-box-status-worker | New scheduled monitoring Worker |
+
+### Storage and observability
+
+- Existing R2 buckets open-box-os and master-backups-os were retained.
+- New KV namespace open-box-wk backs the status snapshot cache.
+- New D1 database open-box-db stores public service status history only.
+- Analytics Engine dataset open-box-ae is provisioned on first status metric write.
+- Basin Catalog is already active for both open-box-os and master-backups-os; no duplicate catalog was created.
+- Artifacts namespace default and repository open-box already exist and are ready; no duplicate namespace or repository was created.
+- New backups use master-backups-os/open-box-os/<UTC-stamp>/. The legacy master-backups-os/open-box/<UTC-stamp>/ recovery point is preserved and remains recognized by the janitor. Retention deletion remains disabled unless the owner explicitly approves the policy.
+
+### Security boundaries
+
+- No Clerk secret key, rclone credentials, webhook signing secret or API token is embedded in source.
+- The hooks service returns 503 provider_not_configured for provider webhook paths until a provider-specific signature verifier and secret are configured.
+- The status service stores only service names, HTTP status, latency and timestamps; it does not store response bodies or credentials.
+- Internal infrastructure audit and deployment notes are not copied to the public documentation site.
+- No existing Worker, Pages project, DNS record, Clerk instance or backup object is deleted or renamed.

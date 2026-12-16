@@ -138,3 +138,38 @@ See `INFRASTRUCTURE_AUDIT.md` for the dated inventory against the multi-project 
 ## Cloudflare Artifacts mirror
 
 Artifacts repo `default/open-box` (namespace preserved as created; remote `https://c0e6bd9a7249856cb8497e7fe340e7ce.artifacts.cloudflare.net/git/default/open-box.git`) mirrors GitHub `main` and release tags. Use `scripts/artifacts-sync.sh verify|push|fetch`; it authenticates with a Bearer token via `http.extraHeader` from `~/.config/open-box/artifacts-token` (mode 600, backed up with the runtime config) and never puts the token in the remote URL. Renew the token before expiry (current: 2027-03-13 PHT) with `wrangler artifacts repos issue-token open-box --namespace default --scope write --ttl 7776000`, then store the new plaintext in the token file.
+
+## Agent discovery, public documentation, hooks and status (2026-12-16)
+
+The public endpoint layout is:
+
+- open-box.space — public landing Worker open-box-landing-worker.
+- app.open-box.space — existing Cloudflare Pages project open-box-app.
+- api.open-box.space — authenticated API Worker open-box-api-worker; /healthz and /openapi.json are public.
+- mcp.open-box.space — existing Clerk-protected MCP service; preserve its authentication boundary.
+- hooks.open-box.space — webhook ingress Worker open-box-hooks-worker; health is public, but provider routes return 503 until provider-specific signature verification and secrets are configured.
+- docs.open-box.space — curated public documentation Worker open-box-docs-worker; internal infrastructure audit files are not published.
+- status.open-box.space — public status Worker open-box-status-worker; checks the public site, app, API, MCP auth boundary, docs, hooks and rclone RC reachability.
+
+The landing Worker publishes robots.txt, sitemap.xml, /.well-known/api-catalog, and Markdown for requests with Accept: text/markdown. HTML remains the default. The homepage returns RFC 8288 Link headers for the API catalog, OpenAPI description, service documentation and agent reference index.
+
+Cloudflare storage resources:
+
+- R2 open-box-os — existing project storage bucket.
+- R2 master-backups-os — existing central backup bucket. New Open Box backups use the open-box-os/<UTC-stamp>/ prefix; the legacy open-box/<UTC-stamp>/ recovery point remains supported.
+- KV open-box-wk — status snapshot cache.
+- D1 open-box-db — status history only; no rclone credentials, remote configurations or Clerk secrets are stored here.
+- Analytics Engine dataset open-box-ae — created automatically when the status Worker writes its first metrics.
+- Artifacts namespace default, repository open-box — existing GitHub mirror, preserved without creating a duplicate.
+- Basin Catalog — existing active catalogs for open-box-os and master-backups-os, preserved.
+
+R2 is the object/file backup store and supports project prefixes. KV has flat keys, not folders; D1 has tables, not folders. A separate master-backups-wk or master-backups-db is not required for the central backup layout and should only be added if a real backup-indexing consumer is introduced.
+
+Run scripts/validate-agent-readiness.sh after deployment. The status Worker runs scheduled checks every five minutes and retains 30 days of status history.
+
+
+## Clerk JWT verification compatibility (2026-12-16)
+
+The browser application uses the Vite publishable-key variable. The API Worker verifies Clerk session JWTs by retrieving the Clerk instance JWKS and importing the selected RSA key through Web Crypto. The repository does not use a pinned jwtKey, CLERK_JWT_KEY, or @clerk/backend package, so the pinned-key SDK minimums do not apply. The installed browser SDK is @clerk/react 6.22.1.
+
+The API Worker deployment workflow runs scripts/verify-clerk-jwks.mjs before deployment. This checks the public Clerk JWKS, reports each RSA key ID, algorithm and modulus size, and confirms that Web Crypto can import the signing key. It does not read or print secret environment values.
