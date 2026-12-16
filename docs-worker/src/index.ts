@@ -41,15 +41,23 @@ export default {
         }
 
         const aliases: Record<string, string> = {
-            '/': '/index.html',
             '/api': '/api.md',
             '/getting-started': '/getting-started.md',
         }
-        const path = aliases[url.pathname] || url.pathname
         const isMarkdownRequest = acceptsMarkdown(request.headers.get('Accept'))
-        const assetPath = url.pathname === '/' && isMarkdownRequest ? '/index.md' : path
-        const assetUrl = new URL(assetPath, url.origin)
-        const asset = await env.ASSETS.fetch(new Request(assetUrl, { method: request.method }))
+        const assetPath =
+            url.pathname === '/' && isMarkdownRequest
+                ? '/index.md'
+                : aliases[url.pathname] || url.pathname
+        const asset =
+            url.pathname === '/' && !isMarkdownRequest
+                ? await env.ASSETS.fetch(request)
+                : await env.ASSETS.fetch(
+                      new Request(new URL(assetPath, url.origin), {
+                          method: request.method,
+                          headers: request.headers,
+                      })
+                  )
 
         const headers: Record<string, string> = {}
         if (assetPath.endsWith('.md') || assetPath === '/llms.txt') {

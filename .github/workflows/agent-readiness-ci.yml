@@ -54,6 +54,12 @@ jobs:
           bash -n scripts/backup-janitor.sh
           bash -n scripts/validate-agent-readiness.sh
 
+      - name: Test Worker regression cases
+        run: node --experimental-strip-types --test scripts/tests/worker-regressions.test.mjs
+
+      - name: Test backup janitor multiline JSON handling
+        run: bash scripts/tests/backup-janitor-regression.sh
+
       - name: Validate sitemap and crawler policy
         run: |
           python3 - <<'PY'

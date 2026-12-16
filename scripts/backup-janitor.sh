@@ -36,12 +36,17 @@ NEW_OBJECTS="$(curl -fsS --max-time 30 -H "Authorization: Bearer $TOKEN" "$API?p
 LEGACY_OBJECTS="$(curl -fsS --max-time 30 -H "Authorization: Bearer $TOKEN" "$API?prefix=open-box/&per_page=1000")"
 OBJECTS="$(printf '%s\n%s\n' "$NEW_OBJECTS" "$LEGACY_OBJECTS" | python3 -c '
 import json,sys
+decoder=json.JSONDecoder()
+text=sys.stdin.read()
 items=[]
-for line in sys.stdin:
-    line=line.strip()
-    if not line: continue
-    data=json.loads(line)
-    items.extend(data.get("result",[]))
+offset=0
+while offset < len(text):
+    while offset < len(text) and text[offset].isspace():
+        offset += 1
+    if offset >= len(text):
+        break
+    data, offset = decoder.raw_decode(text, offset)
+    items.extend(data.get("result", []))
 print(json.dumps({"result":items}))
 ')"
 

@@ -103,7 +103,11 @@ async function checkService(
 }
 
 async function persistSnapshot(env: Env, snapshot: StatusSnapshot): Promise<void> {
-    await env.STATUS_CACHE.put('latest', JSON.stringify(snapshot), { expirationTtl: 90 })
+    // Keep the latest scheduled snapshot available across the five-minute cron interval.
+    // KV write throttling is a cache failure, not a reason to fail the public status response.
+    await env.STATUS_CACHE.put('latest', JSON.stringify(snapshot), { expirationTtl: 600 }).catch(
+        () => undefined
+    )
 
     const writes = snapshot.checks.map((check) =>
         env.STATUS_DB.prepare(
@@ -152,6 +156,17 @@ async function collectStatus(env: Env): Promise<StatusSnapshot> {
     return snapshot
 }
 
+let refreshInFlight: Promise<StatusSnapshot> | undefined
+
+function refreshStatus(env: Env): Promise<StatusSnapshot> {
+    if (!refreshInFlight) {
+        refreshInFlight = collectStatus(env).finally(() => {
+            refreshInFlight = undefined
+        })
+    }
+    return refreshInFlight
+}
+
 async function getLatest(env: Env): Promise<StatusSnapshot> {
     const cached = await env.STATUS_CACHE.get('latest')
     if (cached) {
@@ -161,7 +176,7 @@ async function getLatest(env: Env): Promise<StatusSnapshot> {
             // Ignore an invalid cache value and rebuild the snapshot.
         }
     }
-    return collectStatus(env)
+    return refreshStatus(env)
 }
 
 function json(body: unknown, status = 200): Response {
@@ -268,6 +283,6 @@ export default {
     },
 
     async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
-        await collectStatus(env)
+        await refreshStatus(env)
     },
 }

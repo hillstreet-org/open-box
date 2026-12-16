@@ -173,3 +173,45 @@ gaps.
 - The status service stores only service names, HTTP status, latency and timestamps; it does not store response bodies or credentials.
 - Internal infrastructure audit and deployment notes are not copied to the public documentation site.
 - No existing Worker, Pages project, DNS record, Clerk instance or backup object is deleted or renamed.
+
+
+## Current verification (2026-12-16)
+
+This section supersedes earlier acceptance rows where the inventory has changed. The 2026-12-13 section above is retained as a historical baseline.
+
+### Verified service state
+
+- `open-box.space` returns HTTP 200 from `open-box-landing-worker`.
+- `app.open-box.space/login` returns HTTP 200 from Pages project `open-box-app`.
+- `api.open-box.space/healthz` returns HTTP 200 from `open-box-api-worker`.
+- `mcp.open-box.space` is routed to `open-box-mcp`; unauthenticated access returns an authentication challenge. Clerk MCP discovery checks pass for the production instance.
+- `rc.open-box.space` is tunneled to the maintainer Mac. The local Rclone GUI is responding; unauthenticated RC access returns HTTP 401 as expected. The runtime is not cloud-hosted and stops when the Mac is offline or asleep.
+- `docs.open-box.space`, `hooks.open-box.space`, and `status.open-box.space` are not yet deployed. Their Workers and GitHub deployment workflows are included in PR #36; do not record them as live until the post-merge checks pass.
+
+### Current resource inventory
+
+- Existing Workers include `open-box-landing-worker`, `open-box-api-worker`, `open-box-mcp`, and `open-box-mcp-production`. The custom MCP route points to `open-box-mcp`; `open-box-mcp-production` has no current custom route and remains a cleanup candidate pending dependency verification.
+- R2 `open-box-os` and `master-backups-os` exist. `open-box-os` is currently empty. The central bucket contains legacy backup objects; the new backup package dry-run produced 23 files for `master-backups-os/open-box-os/<UTC-stamp>/`. No new archive upload is claimed yet.
+- KV `open-box-wk` exists. D1 `open-box-db` contains the `status_checks` table and indexes. `open-box-ae` remains configured for first-write provisioning and requires post-deployment verification.
+- Cloudflare Artifacts namespace `default` and repository `open-box` exist. `scripts/artifacts-sync.sh verify` successfully resolved the remote `HEAD` and `main` refs.
+- Basin Catalog is active for both `open-box-os` and `master-backups-os`.
+- Existing AI Gateways `default` and `mkcase-gateway` are preserved. No Open Box-specific AI gateway is needed for the current non-inference application.
+
+### Cross-platform integration state
+
+- GitHub repository `hillstreet-org/open-box` is accessible. PR #36 is the only open delivery PR; it contains the reviewed service architecture and regression fixes.
+- Docker Hub `hillstreet/open-box` is public and has 15 tags. The container workflow publishes to Docker Hub and GHCR; the repository secrets for Docker Hub publishing are present.
+- Clerk production domain and DNS are verified. Google and GitHub OAuth are configured. MCP metadata discovery passes; an interactive OAuth sign-in and authenticated tool call still require a browser-session acceptance test.
+- Sentry project `hillstreet/open-box` exists, the frontend DSN variable is configured, and no unresolved issues were returned for the last 30 days. Event-ingestion volume was not independently verified.
+- Linear project and master issue KAI-149 exist; KAI-149 remains in progress pending deployment and final acceptance.
+- Notion canonical project record is maintained under the HillStreet Projects hub.
+- GitBook GitHub synchronization is active. The site is unpublished under the free-first policy because its configured site tier is Ultimate while the organization is on a free plan. Public documentation will use the Cloudflare docs Worker; no paid GitBook upgrade or publish action was taken.
+
+### Acceptance remaining
+
+1. Finish PR #36 CI and obtain explicit merge authorization for its current head.
+2. Deploy docs, hooks, and status Workers; verify generated DNS records, TLS, health endpoints, scheduled checks, and D1/Analytics writes.
+3. Complete browser sign-in and one authenticated API/MCP operation.
+4. Complete the first private R2 backup upload and verify object keys, sizes, and checksums.
+5. Keep retention deletion disabled until the owner approves the retention policy.
+6. Keep the Mac-hosted runtime identified as an interim solution until a genuinely free persistent host is provisioned.

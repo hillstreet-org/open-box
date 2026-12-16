@@ -15,17 +15,38 @@ const authErrors = {
     '403': { description: 'The signed-in user does not have permission for this operation.' },
 }
 
-const rcOperation = (summary: string) => ({
+const genericRequestBodySchema = {
+    type: 'object',
+    additionalProperties: true,
+}
+
+const remotePathRequestBodySchema = {
+    type: 'object',
+    properties: {
+        fs: {
+            type: 'string',
+            description: 'Rclone filesystem name or path to inspect.',
+        },
+        remote: {
+            type: 'string',
+            description: 'Path relative to fs; use an empty string to select the filesystem root.',
+        },
+    },
+    required: ['fs', 'remote'],
+    additionalProperties: true,
+}
+
+const rcOperation = (
+    summary: string,
+    requestBody: { required?: boolean; schema?: object } = {}
+) => ({
     summary,
     security: [{ bearerAuth: [] }],
     requestBody: {
-        required: false,
+        required: requestBody.required ?? false,
         content: {
             'application/json': {
-                schema: {
-                    type: 'object',
-                    additionalProperties: true,
-                },
+                schema: requestBody.schema ?? genericRequestBodySchema,
             },
         },
     },
@@ -49,7 +70,7 @@ export const OPENAPI_SPEC = {
         { name: 'Health', description: 'Public service health.' },
         { name: 'Core', description: 'Rclone runtime information.' },
         { name: 'Configuration', description: 'Remote configuration and provider metadata.' },
-        { name: 'Operations', description: 'File operation metadata.' },
+        { name: 'Operations', description: 'Directory listings and file or directory metadata.' },
         { name: 'Mounts', description: 'Mount information.' },
         { name: 'Serving', description: 'Serve instance information.' },
     ],
@@ -84,10 +105,22 @@ export const OPENAPI_SPEC = {
             post: { tags: ['Configuration'], ...rcOperation('Read a remote configuration.') },
         },
         '/operations/list': {
-            post: { tags: ['Operations'], ...rcOperation('List active operations.') },
+            post: {
+                tags: ['Operations'],
+                ...rcOperation('List entries in a remote directory.', {
+                    required: true,
+                    schema: remotePathRequestBodySchema,
+                }),
+            },
         },
         '/operations/stat': {
-            post: { tags: ['Operations'], ...rcOperation('Read operation status.') },
+            post: {
+                tags: ['Operations'],
+                ...rcOperation('Return metadata for a file or directory.', {
+                    required: true,
+                    schema: remotePathRequestBodySchema,
+                }),
+            },
         },
         '/mount/listmounts': { post: { tags: ['Mounts'], ...rcOperation('List active mounts.') } },
         '/serve/list': {
