@@ -107,11 +107,12 @@ test('status API returns a snapshot when concurrent cache writes are rate-limite
         const snapshots = await Promise.all(responses.map((response) => response.json()))
         assert.ok(snapshots.every((snapshot) => snapshot.checks.length >= 5))
         assert.ok(
-            requestedUrls.includes(
-                'https://mcp.open-box.space/.well-known/oauth-protected-resource/mcp'
+            requestedUrls.some(
+                (url) =>
+                    url === 'https://mcp.open-box.space/.well-known/oauth-protected-resource/mcp'
             )
         )
-        assert.ok(!requestedUrls.includes('https://mcp.open-box.space/mcp'))
+        assert.ok(requestedUrls.every((url) => url !== 'https://mcp.open-box.space/mcp'))
         assert.equal(cacheWrites, 1)
     } finally {
         globalThis.fetch = originalFetch
