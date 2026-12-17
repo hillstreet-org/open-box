@@ -1,5 +1,6 @@
 import { Building2Icon } from 'lucide-react'
 import { Component, lazy, type ReactNode, Suspense, useCallback, useEffect, useState } from 'react'
+import { Navigate } from 'react-router-dom'
 import { useT } from '@/lib/i18n'
 import { setClerkTokenGetter } from '@/rclone/client'
 
@@ -52,19 +53,17 @@ const LazyClerkControls = publishableKey
                               <m.SignInButton mode="modal" />
                           </m.Show>
                           <m.Show when="signed-in">
-                              <>
-                                  <m.UserButton>
-                                      <m.UserButton.MenuItems>
-                                          <m.UserButton.Action label="manageAccount" />
-                                          <m.UserButton.Action
-                                              label="Organization"
-                                              labelIcon={<Building2Icon className="size-4" />}
-                                              onClick={() => clerk.openOrganizationProfile()}
-                                          />
-                                          <m.UserButton.Action label="signOut" />
-                                      </m.UserButton.MenuItems>
-                                  </m.UserButton>
-                              </>
+                              <m.UserButton>
+                                  <m.UserButton.MenuItems>
+                                      <m.UserButton.Action label="manageAccount" />
+                                      <m.UserButton.Action
+                                          label="Organization"
+                                          labelIcon={<Building2Icon className="size-4" />}
+                                          onClick={() => clerk.openOrganizationProfile()}
+                                      />
+                                      <m.UserButton.Action label="signOut" />
+                                  </m.UserButton.MenuItems>
+                              </m.UserButton>
                           </m.Show>
                       </>
                   )
@@ -129,6 +128,29 @@ function GatePrompt({ signInButton }: { signInButton: ReactNode }) {
 }
 
 type ClerkGateMode = 'gate' | 'signedInOnly'
+
+const LazyClerkRouteGate = publishableKey
+    ? lazy(() =>
+          import('@clerk/react').then((m) => ({
+              default: ({ children }: { children: ReactNode }) => {
+                  const auth = m.useAuth()
+                  const [timedOut, setTimedOut] = useState(false)
+
+                  useEffect(() => {
+                      if (auth.isLoaded) return
+                      const timeout = window.setTimeout(
+                          () => setTimedOut(true),
+                          CLERK_LOAD_TIMEOUT_MS
+                      )
+                      return () => window.clearTimeout(timeout)
+                  }, [auth.isLoaded])
+
+                  if (!auth.isLoaded && !timedOut) return null
+                  return auth.isSignedIn ? children : <Navigate replace to="/login" />
+              },
+          }))
+      )
+    : null
 
 const LazyClerkGate = publishableKey
     ? lazy(() =>
@@ -249,6 +271,28 @@ function ClerkOptionalGate({ mode, children }: { mode: ClerkGateMode; children: 
                 <LazyClerkGate mode={mode} onLoaded={onLoaded}>
                     {children}
                 </LazyClerkGate>
+            </Suspense>
+        </ClerkBoundary>
+    )
+}
+
+export function ClerkRouteGate({ children }: { children: ReactNode }) {
+    const t = useT()
+
+    if (!LazyClerkRouteGate) {
+        return children
+    }
+
+    return (
+        <ClerkBoundary fallback={<Navigate replace to="/login" />}>
+            <Suspense
+                fallback={
+                    <div className="p-8 text-center text-sm text-muted-foreground">
+                        {t('app.clerkLoading')}
+                    </div>
+                }
+            >
+                <LazyClerkRouteGate>{children}</LazyClerkRouteGate>
             </Suspense>
         </ClerkBoundary>
     )

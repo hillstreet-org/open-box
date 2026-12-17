@@ -8,24 +8,26 @@ test('logs in via URL params and redirects to dashboard', async ({ page }) => {
     await expect(page.getByRole('link', { name: 'Remotes' })).toBeVisible()
 })
 
-test('does not redirect a Clerk-authenticated app back to the rclone login', async ({ page }) => {
+test('Clerk-authenticated app redirects signed-out users before protected API requests', async ({
+    page,
+}) => {
     test.skip(
         !process.env.VITE_API_URL || !process.env.VITE_CLERK_PUBLISHABLE_KEY,
         'requires a build configured for Clerk authentication'
     )
 
     const { appUrl } = getTestEnv()
-    await page.route('**/core/disks', (route) =>
-        route.fulfill({
-            status: 401,
-            contentType: 'application/json',
-            body: '{"error":"unauthorized"}',
-        })
-    )
+    let protectedApiRequests = 0
+    page.on('request', (request) => {
+        const url = new URL(request.url())
+        if (url.hostname === new URL(process.env.VITE_API_URL!).hostname) {
+            protectedApiRequests += 1
+        }
+    })
+
     await page.goto(appUrl + '/')
-    await expect(page).not.toHaveURL(/\/login\?reason=auth/)
-    await expect(page.getByRole('link', { name: 'Remotes' })).toBeVisible()
-    await expect(page.getByText('Your session has expired. Please sign in again.')).toHaveCount(0)
+    await expect(page).toHaveURL(/\/login(?:\?reason=auth)?$/, { timeout: 15_000 })
+    expect(protectedApiRequests).toBe(0)
 })
 
 test('shows login form when no credentials provided', async ({ page }) => {

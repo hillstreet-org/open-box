@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate, Outlet, useRouteError } from 'react-router-dom'
 import { Spinner } from '@/components/ui/spinner'
+import { ClerkRouteGate } from '@/lib/clerk'
 import { useT } from '@/lib/i18n'
 import { useStore } from '@/lib/store'
 import { ClerkCallbackPage, ClerkSignUpPage } from '@/pages/ClerkAuth'
@@ -96,22 +97,31 @@ export const router = createBrowserRouter([
         errorElement: <RouteError />,
         children: [
             {
-                path: '/',
-                element: <App />,
+                element: (
+                    <ClerkRouteGate>
+                        <Outlet />
+                    </ClerkRouteGate>
+                ),
                 children: [
-                    { index: true, element: <DashboardPage /> },
-                    { path: 'remotes', element: <RemotesPage /> },
-                    { path: 'compare', element: <ComparePage /> },
-                    { path: 'remotes/new', element: <RemotesNewPage /> },
-                    { path: 'remotes/:remoteName', element: <RemotesDetailsPage /> },
-                    { path: 'local', element: <RemotesDetailsPage /> },
-                    { path: 'remotes/:remoteName/edit', element: <RemotesEditPage /> },
-                    { path: 'mounts', element: <MountsPage /> },
-                    { path: 'mounts/new', element: <MountsNewPage /> },
-                    { path: 'serves', element: <ServesPage /> },
-                    { path: 'serves/new', element: <ServesNewPage /> },
-                    { path: 'transfers', element: <TransfersPage /> },
-                    { path: 'settings', element: <SettingsPage /> },
+                    {
+                        path: '/',
+                        element: <App />,
+                        children: [
+                            { index: true, element: <DashboardPage /> },
+                            { path: 'remotes', element: <RemotesPage /> },
+                            { path: 'compare', element: <ComparePage /> },
+                            { path: 'remotes/new', element: <RemotesNewPage /> },
+                            { path: 'remotes/:remoteName', element: <RemotesDetailsPage /> },
+                            { path: 'local', element: <RemotesDetailsPage /> },
+                            { path: 'remotes/:remoteName/edit', element: <RemotesEditPage /> },
+                            { path: 'mounts', element: <MountsPage /> },
+                            { path: 'mounts/new', element: <MountsNewPage /> },
+                            { path: 'serves', element: <ServesPage /> },
+                            { path: 'serves/new', element: <ServesNewPage /> },
+                            { path: 'transfers', element: <TransfersPage /> },
+                            { path: 'settings', element: <SettingsPage /> },
+                        ],
+                    },
                 ],
             },
         ],
