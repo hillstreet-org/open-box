@@ -34,6 +34,13 @@ function throwRcloneError(message: string, status?: number, redirectOnAuthFailur
 }
 
 function redirectToLogin() {
+    // Clerk owns sign-in state in this mode. Startup API requests can race the
+    // Clerk session load and receive a legitimate 401 before a token exists;
+    // do not erase the session or label that race as an expired rclone login.
+    if (clerkMode) {
+        return
+    }
+
     if (isRedirectingToLogin) {
         return
     }

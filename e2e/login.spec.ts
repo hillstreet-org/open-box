@@ -15,9 +15,17 @@ test('does not redirect a Clerk-authenticated app back to the rclone login', asy
     )
 
     const { appUrl } = getTestEnv()
+    await page.route('**/core/disks', (route) =>
+        route.fulfill({
+            status: 401,
+            contentType: 'application/json',
+            body: '{"error":"unauthorized"}',
+        })
+    )
     await page.goto(appUrl + '/')
-    await expect(page).not.toHaveURL(/\/login/)
+    await expect(page).not.toHaveURL(/\/login\?reason=auth/)
     await expect(page.getByRole('link', { name: 'Remotes' })).toBeVisible()
+    await expect(page.getByText('Your session has expired. Please sign in again.')).toHaveCount(0)
 })
 
 test('shows login form when no credentials provided', async ({ page }) => {
