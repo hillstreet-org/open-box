@@ -107,10 +107,35 @@ async function cloudflareRequest<T>(env: Env, path: string, init?: RequestInit):
             ...init?.headers,
         },
     })
-    const body = (await response.json().catch(() => ({}))) as { success?: boolean; result?: T }
+    const body = (await response.json().catch(() => ({}))) as {
+        success?: boolean
+        result?: T
+        result_info?: { total_pages?: number }
+    }
     if (!response.ok || body.success === false)
         throw new Error(`Cloudflare API request failed (${response.status}).`)
-    return body.result as T
+    return body as T
+}
+
+export async function listDnsRecords(
+    env: Env,
+    zoneId: string,
+    type?: string
+): Promise<Array<Record<string, unknown>>> {
+    const records: Array<Record<string, unknown>> = []
+    let page = 1
+    let totalPages = 1
+    do {
+        const filter = type ? `&type=${encodeURIComponent(type)}` : ''
+        const response = await cloudflareRequest<{
+            result: Array<Record<string, unknown>>
+            result_info?: { total_pages?: number }
+        }>(env, `/zones/${requireZoneId(zoneId)}/dns_records?per_page=100&page=${page}${filter}`)
+        records.push(...response.result)
+        totalPages = response.result_info?.total_pages ?? page
+        page += 1
+    } while (page <= totalPages)
+    return records
 }
 
 function textResult(value: unknown) {
@@ -137,18 +162,20 @@ async function callTool(
         })
     }
     if (name === 'cf_list_zones') {
-        const zones = await cloudflareRequest<Array<Record<string, unknown>>>(
+        const zones = await cloudflareRequest<{ result: Array<Record<string, unknown>> }>(
             env,
             '/zones?per_page=50'
         )
-        return textResult(zones.map(({ id, name, status, plan }) => ({ id, name, status, plan })))
+        return textResult(
+            zones.result.map(({ id, name, status, plan }) => ({ id, name, status, plan }))
+        )
     }
     if (name === 'cf_list_dns_records') {
         const zoneId = requireZoneId(String(args.zone_id ?? ''))
-        const type = typeof args.type === 'string' ? `&type=${encodeURIComponent(args.type)}` : ''
-        const records = await cloudflareRequest<Array<Record<string, unknown>>>(
+        const records = await listDnsRecords(
             env,
-            `/zones/${zoneId}/dns_records?per_page=100${type}`
+            zoneId,
+            typeof args.type === 'string' ? args.type : undefined
         )
         return textResult(
             records.map(({ id, name, type, content, proxied, ttl }) => ({
@@ -163,12 +190,16 @@ async function callTool(
     }
     if (name === 'cf_list_workers') {
         if (!env.CF_ACCOUNT_ID) throw new Error('Cloudflare account is not configured.')
-        const scripts = await cloudflareRequest<Array<Record<string, unknown>>>(
+        const scripts = await cloudflareRequest<{ result: Array<Record<string, unknown>> }>(
             env,
             `/accounts/${encodeURIComponent(env.CF_ACCOUNT_ID)}/workers/scripts`
         )
         return textResult(
-            scripts.map(({ id, created_on, modified_on }) => ({ id, created_on, modified_on }))
+            scripts.result.map(({ id, created_on, modified_on }) => ({
+                id,
+                created_on,
+                modified_on,
+            }))
         )
     }
     if (name === 'cf_purge_cache') {
@@ -178,12 +209,12 @@ async function callTool(
             ? args.urls.filter((url): url is string => typeof url === 'string')
             : []
         const payload = urls.length ? { files: urls } : { purge_everything: true }
-        return textResult(
-            await cloudflareRequest(env, `/zones/${zoneId}/purge_cache`, {
-                method: 'POST',
-                body: JSON.stringify(payload),
-            })
+        const response = await cloudflareRequest<{ result: unknown }>(
+            env,
+            `/zones/${zoneId}/purge_cache`,
+            { method: 'POST', body: JSON.stringify(payload) }
         )
+        return textResult(response.result)
     }
     throw new Error('Unknown tool.')
 }

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createWorker, type Env, resolveRole, visibleToolNames } from './index.ts'
+import { createWorker, type Env, listDnsRecords, resolveRole, visibleToolNames } from './index.ts'
 
 const emptyAllowLists = { CLERK_ALLOWED_USER_IDS: '', CLERK_READER_USER_IDS: '' }
 
@@ -29,6 +29,32 @@ test('reader allowlist grants read tools but never cache purge', () => {
     assert.equal(role, 'reader')
     assert.ok(visibleToolNames(role!).includes('cf_list_zones'))
     assert.ok(!visibleToolNames(role!).includes('cf_purge_cache'))
+})
+
+test('DNS records listing follows all result pages', async () => {
+    const originalFetch = globalThis.fetch
+    const requested: string[] = []
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+        const url = String(input)
+        requested.push(url)
+        const page = new URL(url).searchParams.get('page')
+        return Response.json({
+            success: true,
+            result: [{ id: `record-${page}` }],
+            result_info: { total_pages: 2 },
+        })
+    }) as typeof fetch
+    try {
+        const env = { CF_API_TOKEN: 'test-token-placeholder' } as Env
+        const records = await listDnsRecords(env, 'a'.repeat(32))
+        assert.deepEqual(
+            records.map(({ id }) => id),
+            ['record-1', 'record-2']
+        )
+        assert.equal(requested.length, 2)
+    } finally {
+        globalThis.fetch = originalFetch
+    }
 })
 
 test('health and protected resource metadata remain public', async () => {
