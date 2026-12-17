@@ -88,7 +88,7 @@
     "login.credentialsRequired": "このrclone RCには資格情報が必要です。",
     "login.invalidCredentials": "rclone RCの資格情報が無効です。",
     "login.passwordLabel": "パスワード",
-    "login.sessionExpired": "保存されたrclone RCセッションは無効になりました。接続情報を再入力してください。",
+    "login.sessionExpired": "セッションの有効期限が切れました。もう一度サインインしてください。",
     "login.subtitle": "認証なし設定の場合、ユーザーとパスワードは省略可能です。",
     "login.title": "rcloneに接続",
     "login.urlNotConfigured": "URLが設定されていません。GUIランチャーを再度起動してください。",

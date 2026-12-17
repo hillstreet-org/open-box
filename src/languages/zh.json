@@ -88,7 +88,7 @@
     "login.credentialsRequired": "此 rclone RC 需要凭据。",
     "login.invalidCredentials": "rclone RC 凭据无效。",
     "login.passwordLabel": "密码",
-    "login.sessionExpired": "您保存的 rclone RC 会话已失效。请重新输入连接信息。",
+    "login.sessionExpired": "您的会话已过期。请重新登录。",
     "login.subtitle": "无需认证的设置中，用户名和密码为可选项。",
     "login.title": "连接到 rclone",
     "login.urlNotConfigured": "URL 未配置。请重新启动 GUI 启动器。",

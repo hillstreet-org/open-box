@@ -240,6 +240,14 @@ export function LoginPage() {
         return (
             <div className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-background px-4">
                 <div className="relative w-full max-w-sm text-center">
+                    {reasonMessage && (
+                        <div
+                            role="alert"
+                            className="mb-4 border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-700 dark:text-amber-400"
+                        >
+                            {reasonMessage}
+                        </div>
+                    )}
                     <ClerkSignInPanel />
                     {getAppsBlock}
                 </div>

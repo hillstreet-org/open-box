@@ -88,7 +88,7 @@
     "login.credentialsRequired": "Este rclone RC requiere credenciales.",
     "login.invalidCredentials": "Credenciales de rclone RC no válidas.",
     "login.passwordLabel": "Contraseña",
-    "login.sessionExpired": "Tu sesión guardada de rclone RC ya no es válida. Ingresa los datos de conexión nuevamente.",
+    "login.sessionExpired": "Tu sesión ha caducado. Inicia sesión de nuevo.",
     "login.subtitle": "Usuario y contraseña son opcionales en configuraciones sin autenticación.",
     "login.title": "Conectar a rclone",
     "login.urlNotConfigured": "La URL no está configurada. Inicia el lanzador de la interfaz nuevamente.",
