@@ -124,7 +124,7 @@ export async function listDnsRecords(
 ): Promise<Array<Record<string, unknown>>> {
     const records: Array<Record<string, unknown>> = []
     let page = 1
-    let totalPages = 1
+    let totalPages: number
     do {
         const filter = type ? `&type=${encodeURIComponent(type)}` : ''
         const response = await cloudflareRequest<{
