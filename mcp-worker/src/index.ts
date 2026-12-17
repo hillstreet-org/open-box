@@ -97,7 +97,16 @@ function requireZoneId(value: string): string {
     return zoneId
 }
 
-async function cloudflareRequest<T>(env: Env, path: string, init?: RequestInit): Promise<T> {
+interface CloudflareResponse<T> {
+    result: T
+    result_info?: { total_pages?: number }
+}
+
+async function cloudflareRequest<T>(
+    env: Env,
+    path: string,
+    init?: RequestInit
+): Promise<CloudflareResponse<T>> {
     if (!env.CF_API_TOKEN) throw new Error('Cloudflare API access is not configured.')
     const response = await fetch(`${CF_API}${path}`, {
         ...init,
@@ -114,7 +123,7 @@ async function cloudflareRequest<T>(env: Env, path: string, init?: RequestInit):
     }
     if (!response.ok || body.success === false)
         throw new Error(`Cloudflare API request failed (${response.status}).`)
-    return body as T
+    return { result: body.result as T, result_info: body.result_info }
 }
 
 export async function listDnsRecords(
@@ -127,10 +136,10 @@ export async function listDnsRecords(
     let totalPages: number
     do {
         const filter = type ? `&type=${encodeURIComponent(type)}` : ''
-        const response = await cloudflareRequest<{
-            result: Array<Record<string, unknown>>
-            result_info?: { total_pages?: number }
-        }>(env, `/zones/${requireZoneId(zoneId)}/dns_records?per_page=100&page=${page}${filter}`)
+        const response = await cloudflareRequest<Array<Record<string, unknown>>>(
+            env,
+            `/zones/${requireZoneId(zoneId)}/dns_records?per_page=100&page=${page}${filter}`
+        )
         records.push(...response.result)
         totalPages = response.result_info?.total_pages ?? page
         page += 1
@@ -162,7 +171,7 @@ async function callTool(
         })
     }
     if (name === 'cf_list_zones') {
-        const zones = await cloudflareRequest<{ result: Array<Record<string, unknown>> }>(
+        const zones = await cloudflareRequest<Array<Record<string, unknown>>>(
             env,
             '/zones?per_page=50'
         )
@@ -190,7 +199,7 @@ async function callTool(
     }
     if (name === 'cf_list_workers') {
         if (!env.CF_ACCOUNT_ID) throw new Error('Cloudflare account is not configured.')
-        const scripts = await cloudflareRequest<{ result: Array<Record<string, unknown>> }>(
+        const scripts = await cloudflareRequest<Array<Record<string, unknown>>>(
             env,
             `/accounts/${encodeURIComponent(env.CF_ACCOUNT_ID)}/workers/scripts`
         )
@@ -209,11 +218,10 @@ async function callTool(
             ? args.urls.filter((url): url is string => typeof url === 'string')
             : []
         const payload = urls.length ? { files: urls } : { purge_everything: true }
-        const response = await cloudflareRequest<{ result: unknown }>(
-            env,
-            `/zones/${zoneId}/purge_cache`,
-            { method: 'POST', body: JSON.stringify(payload) }
-        )
+        const response = await cloudflareRequest<unknown>(env, `/zones/${zoneId}/purge_cache`, {
+            method: 'POST',
+            body: JSON.stringify(payload),
+        })
         return textResult(response.result)
     }
     throw new Error('Unknown tool.')
