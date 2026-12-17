@@ -49,6 +49,12 @@ jobs:
       - name: Build and run Playwright tests
         run: npm test
 
+      - name: Verify Clerk-mode login route without production credentials
+        env:
+          VITE_API_URL: https://api.example.invalid
+          VITE_CLERK_PUBLISHABLE_KEY: pk_test_clerk-route-test
+        run: npm run test -- --grep "Clerk-authenticated app"
+
       - name: Validate Cloudflare Workers static-asset deployment
         run: npx --yes wrangler@4.171.0 deploy --dry-run
 
