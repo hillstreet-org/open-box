@@ -152,6 +152,7 @@ export function LoginPage() {
 
     useEffect(() => {
         if (
+            clerkMode ||
             loginSearchState.hasConnectionParams ||
             appliedSearchParamsRef.current ||
             !storedUrl ||

@@ -1,6 +1,8 @@
 import { Building2Icon } from 'lucide-react'
 import { Component, lazy, type ReactNode, Suspense, useCallback, useEffect, useState } from 'react'
+import { Navigate } from 'react-router-dom'
 import { useT } from '@/lib/i18n'
+import { clearPersistedQueryCache } from '@/lib/query'
 import { setClerkTokenGetter } from '@/rclone/client'
 
 const publishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY
@@ -52,19 +54,17 @@ const LazyClerkControls = publishableKey
                               <m.SignInButton mode="modal" />
                           </m.Show>
                           <m.Show when="signed-in">
-                              <>
-                                  <m.UserButton>
-                                      <m.UserButton.MenuItems>
-                                          <m.UserButton.Action label="manageAccount" />
-                                          <m.UserButton.Action
-                                              label="Organization"
-                                              labelIcon={<Building2Icon className="size-4" />}
-                                              onClick={() => clerk.openOrganizationProfile()}
-                                          />
-                                          <m.UserButton.Action label="signOut" />
-                                      </m.UserButton.MenuItems>
-                                  </m.UserButton>
-                              </>
+                              <m.UserButton>
+                                  <m.UserButton.MenuItems>
+                                      <m.UserButton.Action label="manageAccount" />
+                                      <m.UserButton.Action
+                                          label="Organization"
+                                          labelIcon={<Building2Icon className="size-4" />}
+                                          onClick={() => clerk.openOrganizationProfile()}
+                                      />
+                                      <m.UserButton.Action label="signOut" />
+                                  </m.UserButton.MenuItems>
+                              </m.UserButton>
                           </m.Show>
                       </>
                   )
@@ -129,6 +129,43 @@ function GatePrompt({ signInButton }: { signInButton: ReactNode }) {
 }
 
 type ClerkGateMode = 'gate' | 'signedInOnly'
+
+const LazyClerkRouteGate = publishableKey
+    ? lazy(() =>
+          import('@clerk/react').then((m) => ({
+              default: ({ children }: { children: ReactNode }) => {
+                  const auth = m.useAuth()
+                  const [timedOut, setTimedOut] = useState(false)
+                  const [cacheOwner, setCacheOwner] = useState<string | null>(null)
+
+                  useEffect(() => {
+                      if (auth.isLoaded) return
+                      const timeout = window.setTimeout(
+                          () => setTimedOut(true),
+                          CLERK_LOAD_TIMEOUT_MS
+                      )
+                      return () => window.clearTimeout(timeout)
+                  }, [auth.isLoaded])
+
+                  useEffect(() => {
+                      if (!auth.isLoaded) return
+                      const currentUserId = auth.userId ?? 'signed-out'
+                      const previousUserId = window.localStorage.getItem('lite-clerk-cache-user')
+                      if (previousUserId !== currentUserId) {
+                          clearPersistedQueryCache()
+                          window.localStorage.setItem('lite-clerk-cache-user', currentUserId)
+                      }
+                      setCacheOwner(currentUserId)
+                  }, [auth.isLoaded, auth.userId])
+
+                  const currentUserId = auth.userId ?? 'signed-out'
+                  if (!auth.isLoaded && !timedOut) return null
+                  if (auth.isLoaded && cacheOwner !== currentUserId) return null
+                  return auth.isSignedIn ? children : <Navigate replace to="/login" />
+              },
+          }))
+      )
+    : null
 
 const LazyClerkGate = publishableKey
     ? lazy(() =>
@@ -249,6 +286,28 @@ function ClerkOptionalGate({ mode, children }: { mode: ClerkGateMode; children: 
                 <LazyClerkGate mode={mode} onLoaded={onLoaded}>
                     {children}
                 </LazyClerkGate>
+            </Suspense>
+        </ClerkBoundary>
+    )
+}
+
+export function ClerkRouteGate({ children }: { children: ReactNode }) {
+    const t = useT()
+
+    if (!LazyClerkRouteGate) {
+        return children
+    }
+
+    return (
+        <ClerkBoundary fallback={<Navigate replace to="/login" />}>
+            <Suspense
+                fallback={
+                    <div className="p-8 text-center text-sm text-muted-foreground">
+                        {t('app.clerkLoading')}
+                    </div>
+                }
+            >
+                <LazyClerkRouteGate>{children}</LazyClerkRouteGate>
             </Suspense>
         </ClerkBoundary>
     )
