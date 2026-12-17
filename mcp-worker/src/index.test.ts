@@ -1,22 +1,31 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createWorker, resolveRole, visibleToolNames, type Env } from './index.ts'
+import { createWorker, type Env, resolveRole, visibleToolNames } from './index.ts'
 
 const emptyAllowLists = { CLERK_ALLOWED_USER_IDS: '', CLERK_READER_USER_IDS: '' }
 
 test('access defaults to deny when either or both user allowlists are empty', () => {
     assert.equal(resolveRole('user-a', emptyAllowLists), null)
-    assert.equal(resolveRole('user-a', { CLERK_ALLOWED_USER_IDS: 'user-b', CLERK_READER_USER_IDS: '' }), null)
+    assert.equal(
+        resolveRole('user-a', { CLERK_ALLOWED_USER_IDS: 'user-b', CLERK_READER_USER_IDS: '' }),
+        null
+    )
 })
 
 test('explicit admin allowlist grants admin role and admin-only tool', () => {
-    const role = resolveRole('user-admin', { CLERK_ALLOWED_USER_IDS: 'user-admin', CLERK_READER_USER_IDS: '' })
+    const role = resolveRole('user-admin', {
+        CLERK_ALLOWED_USER_IDS: 'user-admin',
+        CLERK_READER_USER_IDS: '',
+    })
     assert.equal(role, 'admin')
     assert.ok(visibleToolNames(role!).includes('cf_purge_cache'))
 })
 
 test('reader allowlist grants read tools but never cache purge', () => {
-    const role = resolveRole('user-reader', { CLERK_ALLOWED_USER_IDS: '', CLERK_READER_USER_IDS: 'user-reader' })
+    const role = resolveRole('user-reader', {
+        CLERK_ALLOWED_USER_IDS: '',
+        CLERK_READER_USER_IDS: 'user-reader',
+    })
     assert.equal(role, 'reader')
     assert.ok(visibleToolNames(role!).includes('cf_list_zones'))
     assert.ok(!visibleToolNames(role!).includes('cf_purge_cache'))
@@ -39,28 +48,45 @@ test('health and protected resource metadata remain public', async () => {
     const worker = createWorker(false)
     const health = await worker.fetch(new Request('https://mcp.open-box.space/healthz'), env, ctx)
     assert.equal(health.status, 200)
-    assert.equal((await health.json() as { service: string }).service, 'open-box-mcp')
+    assert.equal(((await health.json()) as { service: string }).service, 'open-box-mcp')
 
     const metadata = await worker.fetch(
         new Request('https://mcp.open-box.space/.well-known/oauth-protected-resource/mcp'),
         env,
-        ctx,
+        ctx
     )
     assert.equal(metadata.status, 200)
-    const body = await metadata.json() as { resource: string; authorization_servers: string[] }
+    const body = (await metadata.json()) as { resource: string; authorization_servers: string[] }
     assert.equal(body.resource, 'https://mcp.open-box.space/mcp')
     assert.deepEqual(body.authorization_servers, ['https://clerk.open-box.space'])
 
     const challenge = await worker.fetch(new Request('https://mcp.open-box.space/mcp'), env, ctx)
     assert.equal(challenge.status, 401)
     assert.match(challenge.headers.get('www-authenticate') ?? '', /resource_metadata=/)
-    const scope = challenge.headers.get('www-authenticate')?.match(/scope="([^"]+)"/)?.[1]?.split(' ') ?? []
+    const scope =
+        challenge.headers
+            .get('www-authenticate')
+            ?.match(/scope="([^"]+)"/)?.[1]
+            ?.split(' ') ?? []
     assert.deepEqual(new Set(scope), new Set(['openid', 'profile', 'email']))
 
-    const invalid = await worker.fetch(new Request('https://mcp.open-box.space/mcp', {
-        method: 'POST',
-        headers: { authorization: 'Bearer invalid-token', 'content-type': 'application/json' },
-        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'test', version: '1' } } }),
-    }), env, ctx)
+    const invalid = await worker.fetch(
+        new Request('https://mcp.open-box.space/mcp', {
+            method: 'POST',
+            headers: { authorization: 'Bearer invalid-token', 'content-type': 'application/json' },
+            body: JSON.stringify({
+                jsonrpc: '2.0',
+                id: 1,
+                method: 'initialize',
+                params: {
+                    protocolVersion: '2025-03-26',
+                    capabilities: {},
+                    clientInfo: { name: 'test', version: '1' },
+                },
+            }),
+        }),
+        env,
+        ctx
+    )
     assert.equal(invalid.status, 401)
 })

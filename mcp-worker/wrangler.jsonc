@@ -1,26 +1,24 @@
 {
-  "$schema": "../node_modules/wrangler/config-schema.json",
-  "name": "open-box-mcp",
-  "account_id": "c0e6bd9a7249856cb8497e7fe340e7ce",
-  "main": "src/index.ts",
-  "compatibility_date": "2026-12-16",
-  "compatibility_flags": [
-    "nodejs_als"
-  ],
-  "workers_dev": false,
-  "routes": [
-    {
-      "pattern": "mcp.open-box.space/*",
-      "zone_name": "open-box.space"
+    "$schema": "../node_modules/wrangler/config-schema.json",
+    "name": "open-box-mcp",
+    "account_id": "c0e6bd9a7249856cb8497e7fe340e7ce",
+    "main": "src/index.ts",
+    "compatibility_date": "2026-12-16",
+    "compatibility_flags": ["nodejs_als"],
+    "workers_dev": false,
+    "routes": [
+        {
+            "pattern": "mcp.open-box.space/*",
+            "zone_name": "open-box.space"
+        }
+    ],
+    "vars": {
+        "CF_ACCOUNT_ID": "c0e6bd9a7249856cb8497e7fe340e7ce",
+        "CLERK_ISSUER": "https://clerk.open-box.space",
+        "CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsub3Blbi1ib3guc3BhY2Uk",
+        "CLERK_ALLOWED_USER_IDS": "user_3NNLGCDrEBMKb9yyU6VpInDHw6F",
+        "CLERK_READER_USER_IDS": "",
+        "MCP_RESOURCE_URL": "https://mcp.open-box.space/mcp",
+        "CLERK_SCOPES": "openid profile email"
     }
-  ],
-  "vars": {
-    "CF_ACCOUNT_ID": "c0e6bd9a7249856cb8497e7fe340e7ce",
-    "CLERK_ISSUER": "https://clerk.open-box.space",
-    "CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsub3Blbi1ib3guc3BhY2Uk",
-    "CLERK_ALLOWED_USER_IDS": "user_3NNLGCDrEBMKb9yyU6VpInDHw6F",
-    "CLERK_READER_USER_IDS": "",
-    "MCP_RESOURCE_URL": "https://mcp.open-box.space/mcp",
-    "CLERK_SCOPES": "openid profile email"
-  }
 }
