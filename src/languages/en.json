@@ -96,7 +96,7 @@
     "login.credentialsRequired": "This rclone RC requires credentials.",
     "login.invalidCredentials": "Invalid rclone RC credentials.",
     "login.passwordLabel": "Password",
-    "login.sessionExpired": "Your saved rclone RC session is no longer valid. Enter the connection details again.",
+    "login.sessionExpired": "Your session has expired. Please sign in again.",
     "login.subtitle": "User and password are optional for no-auth setups.",
     "login.title": "Connect to rclone",
     "login.urlNotConfigured": "URL is not configured. Start the GUI launcher again.",

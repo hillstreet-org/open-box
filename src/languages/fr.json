@@ -88,7 +88,7 @@
     "login.credentialsRequired": "Ce serveur rclone RC nécessite des identifiants.",
     "login.invalidCredentials": "Identifiants rclone RC invalides.",
     "login.passwordLabel": "Mot de passe",
-    "login.sessionExpired": "Votre session rclone RC enregistrée n'est plus valide. Saisissez à nouveau les informations de connexion.",
+    "login.sessionExpired": "Votre session a expiré. Veuillez vous reconnecter.",
     "login.subtitle": "L'utilisateur et le mot de passe sont optionnels pour les configurations sans authentification.",
     "login.title": "Connexion à rclone",
     "login.urlNotConfigured": "L'URL n'est pas configurée. Relancez l'interface graphique.",
