@@ -9,6 +9,7 @@ lerna-debug.log*
 
 node_modules
 dist
+mcp-worker/.wrangler-build/
 dist-ssr
 *.local
 
