@@ -151,6 +151,25 @@ export default {
             return new Response(null, { status: 204, headers: corsHeaders(origin) })
         }
 
+        if (url.pathname === '/.well-known/oauth-protected-resource') {
+            return new Response(
+                JSON.stringify({
+                    resource: 'https://api.open-box.space',
+                    authorization_servers: [CLERK_ISS],
+                    scopes_supported: ['openid', 'profile', 'email'],
+                    bearer_methods_supported: ['header'],
+                }),
+                {
+                    headers: {
+                        'Content-Type': 'application/json; charset=utf-8',
+                        'Cache-Control': 'public, max-age=3600',
+                        'X-Content-Type-Options': 'nosniff',
+                        ...corsHeaders(origin),
+                    },
+                }
+            )
+        }
+
         if (url.pathname === '/openapi.json') {
             return new Response(JSON.stringify(OPENAPI_SPEC), {
                 headers: {

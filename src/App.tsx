@@ -1,8 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CheckIcon, GaugeIcon, LogOutIcon, MoonIcon, ScreenShareIcon, SunIcon } from 'lucide-react'
+import {
+    CheckIcon,
+    Code2Icon,
+    GaugeIcon,
+    LogOutIcon,
+    MoonIcon,
+    ScreenShareIcon,
+    SunIcon,
+} from 'lucide-react'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
+import { AgentCompanion } from '@/components/AgentCompanion'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
@@ -194,6 +203,17 @@ export function App() {
                                 {t(item.key)}
                             </NavLink>
                         ))}
+                        <NavLink
+                            to="/developers"
+                            className={({ isActive }) =>
+                                isActive
+                                    ? 'inline-flex items-center gap-1.5 px-3 py-1.5 text-sm text-foreground'
+                                    : 'inline-flex items-center gap-1.5 px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground'
+                            }
+                        >
+                            <Code2Icon className="size-4" />
+                            Developers
+                        </NavLink>
                     </nav>
                     <div className="ml-auto flex items-center gap-2">
                         {latestVersion && (
@@ -245,6 +265,8 @@ export function App() {
                     </footer>
                 ) : null}
             </main>
+
+            <AgentCompanion />
 
             <Dialog open={isSettingsDialogOpen} onOpenChange={setIsSettingsDialogOpen}>
                 <DialogContent>

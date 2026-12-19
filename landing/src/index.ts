@@ -2,6 +2,12 @@ interface Env {
     ASSETS: Fetcher
 }
 
+const MCP_SERVER_CARD = {
+    serverInfo: { name: 'open-box-mcp', version: '1.1.0' },
+    endpoint: 'https://mcp.open-box.space/mcp',
+    capabilities: { tools: true, resources: false, prompts: false },
+}
+
 const API_CATALOG = {
     linkset: [
         {
@@ -65,6 +71,23 @@ export default {
             return new Response('Method Not Allowed', {
                 status: 405,
                 headers: { Allow: 'GET, HEAD', 'Content-Type': 'text/plain; charset=utf-8' },
+            })
+        }
+
+        if (url.pathname === '/auth.md') {
+            const asset = await env.ASSETS.fetch(new Request(url, { method: request.method }))
+            return withHeaders(asset, {
+                'Content-Type': 'text/markdown; charset=utf-8',
+                'Cache-Control': 'public, max-age=3600',
+            })
+        }
+
+        if (
+            url.pathname === '/.well-known/mcp/server-card.json' ||
+            url.pathname === '/.well-known/mcp/server-cards.json'
+        ) {
+            return Response.json(MCP_SERVER_CARD, {
+                headers: { 'Cache-Control': 'public, max-age=3600' },
             })
         }
 

@@ -13,5 +13,15 @@
             "pattern": "api.open-box.space",
             "custom_domain": true
         }
-    ]
+    ],
+    "observability": {
+        "enabled": true,
+        "logs": {
+            "enabled": true,
+            "invocation_logs": true
+        },
+        "traces": {
+            "enabled": true
+        }
+    }
 }

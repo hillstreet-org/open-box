@@ -76,6 +76,18 @@ test('health and protected resource metadata remain public', async () => {
     assert.equal(health.status, 200)
     assert.equal(((await health.json()) as { service: string }).service, 'open-box-mcp')
 
+    const card = await worker.fetch(
+        new Request('https://mcp.open-box.space/.well-known/mcp/server-card.json'),
+        env,
+        ctx
+    )
+    assert.equal(card.status, 200)
+    assert.deepEqual(await card.json(), {
+        serverInfo: { name: 'open-box-mcp', version: '1.1.0' },
+        endpoint: 'https://mcp.open-box.space/mcp',
+        capabilities: { tools: true, resources: false, prompts: false },
+    })
+
     const metadata = await worker.fetch(
         new Request('https://mcp.open-box.space/.well-known/oauth-protected-resource/mcp'),
         env,
