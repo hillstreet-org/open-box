@@ -20,5 +20,15 @@
         "CLERK_READER_USER_IDS": "",
         "MCP_RESOURCE_URL": "https://mcp.open-box.space/mcp",
         "CLERK_SCOPES": "openid profile email"
+    },
+    "observability": {
+        "enabled": true,
+        "logs": {
+            "enabled": true,
+            "invocation_logs": true
+        },
+        "traces": {
+            "enabled": true
+        }
     }
 }

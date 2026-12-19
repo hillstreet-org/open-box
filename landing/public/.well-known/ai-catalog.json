@@ -1,0 +1,9 @@
+{
+    "mcpServers": [
+        {
+            "serverInfo": { "name": "open-box-mcp", "version": "1.1.0" },
+            "endpoint": "https://mcp.open-box.space/mcp",
+            "serverCard": "https://open-box.space/.well-known/mcp/server-card.json"
+        }
+    ]
+}

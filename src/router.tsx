@@ -6,6 +6,7 @@ import { useStore } from '@/lib/store'
 import { ClerkCallbackPage, ClerkSignUpPage } from '@/pages/ClerkAuth'
 import { ComparePage } from '@/pages/Compare'
 import { DashboardPage } from '@/pages/Dashboard'
+import { DevelopersPage } from '@/pages/Developers'
 import { LoginPage } from '@/pages/Login'
 import { MountsPage } from '@/pages/Mounts'
 import { MountsNewPage } from '@/pages/MountsNew'
@@ -120,6 +121,7 @@ export const router = createBrowserRouter([
                             { path: 'serves/new', element: <ServesNewPage /> },
                             { path: 'transfers', element: <TransfersPage /> },
                             { path: 'settings', element: <SettingsPage /> },
+                            { path: 'developers', element: <DevelopersPage /> },
                         ],
                     },
                 ],

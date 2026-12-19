@@ -1,0 +1,12 @@
+{
+    "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+    "skills": [
+        {
+            "name": "open-box-api",
+            "type": "skill-md",
+            "description": "Discover and use Open Box API and MCP endpoints with Clerk authentication and least-privilege scopes.",
+            "url": "https://open-box.space/.well-known/agent-skills/open-box-api/SKILL.md",
+            "digest": "sha256:f2e4b7d97267ae3e78a205d175db29bd1ef4cea66f6d9204db2bad5dcbc62d4a"
+        }
+    ]
+}

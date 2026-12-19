@@ -24,6 +24,11 @@ export type ToolName =
     | 'cf_purge_cache'
 
 export const RESOURCE_URL = 'https://mcp.open-box.space/mcp'
+const MCP_SERVER_CARD = {
+    serverInfo: { name: 'open-box-mcp', version: '1.1.0' },
+    endpoint: RESOURCE_URL,
+    capabilities: { tools: true, resources: false, prompts: false },
+}
 const CF_API = 'https://api.cloudflare.com/client/v4'
 const AUTH_SCOPES = ['openid', 'profile', 'email']
 
@@ -302,6 +307,12 @@ export function createWorker(reporting: boolean) {
             if (url.pathname === '/healthz')
                 return Promise.resolve(
                     Response.json({ ok: true, service: 'open-box-mcp', resource: RESOURCE_URL })
+                )
+            if (request.method === 'GET' && url.pathname === '/.well-known/mcp/server-card.json')
+                return Promise.resolve(
+                    Response.json(MCP_SERVER_CARD, {
+                        headers: { 'Cache-Control': 'public, max-age=3600' },
+                    })
                 )
             return protectedHandler(request, env, ctx)
         },
