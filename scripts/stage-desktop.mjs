@@ -1,4 +1,5 @@
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import os from 'node:os'
 import path from 'node:path'
 
 const root = process.cwd()
@@ -33,7 +34,7 @@ const appPackage = {
         appId: 'com.hillstreet.openbox',
         productName: 'open-box',
         asar: true,
-        directories: { output: '../../release' },
+        directories: { output: path.join(os.tmpdir(), 'open-box-release') },
         files: ['dist/**/*', 'desktop/main.cjs', 'desktop/preload.cjs'],
         extraResources: [{ from: 'vendor/rclone', to: 'rclone', filter: ['rclone'] }],
         mac: {

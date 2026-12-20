@@ -85,6 +85,30 @@ export function LoginPage() {
         },
     })
 
+    useEffect(() => {
+        const desktop = window.openBoxDesktop
+        if (!desktop || loginSearchState.hasConnectionParams) return
+        let active = true
+        void desktop
+            .getConnection()
+            .then((connection) => {
+                if (!active) return
+                setUrl(connection.url)
+                setUser(connection.user)
+                setPass(connection.pass)
+                loginMutation.mutate(connection)
+            })
+            .catch((error: unknown) => {
+                if (!active) return
+                setErrorMessage(
+                    error instanceof Error ? error.message : t('login.connectionFailed')
+                )
+            })
+        return () => {
+            active = false
+        }
+    }, [loginMutation.mutate, loginSearchState.hasConnectionParams, t])
+
     // Lets whatever opens the GUI choose "Check usage automatically" before the dashboard
     // loads and checks every remote. Without the param, the saved choice is left alone.
     useEffect(() => {
@@ -195,43 +219,27 @@ export function LoginPage() {
             <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
                 <a
                     className="underline-offset-2 hover:underline"
-                    href="https://github.com/rclone/rclone-ui/releases/latest/download/Rclone-UI-macos-arm64.dmg"
+                    href="https://github.com/hillstreet-org/open-box/releases/latest/download/open-box-macos-arm64.dmg"
                     rel="noreferrer"
                     target="_blank"
                 >
-                    {t('login.getAppsMac')}
+                    Apple Silicon Mac DMG
                 </a>
                 <a
                     className="underline-offset-2 hover:underline"
-                    href="https://github.com/rclone/rclone-ui/releases/latest/download/Rclone-UI-windows-x64-setup.exe"
+                    href="https://github.com/hillstreet-org/open-box/releases/latest/download/open-box-macos-x64.dmg"
                     rel="noreferrer"
                     target="_blank"
                 >
-                    {t('login.getAppsWindows')}
+                    Intel Mac DMG
                 </a>
                 <a
                     className="underline-offset-2 hover:underline"
-                    href="https://github.com/rclone/rclone-ui/releases/latest/download/Rclone-UI-linux-x86_64.AppImage"
+                    href="https://github.com/hillstreet-org/open-box/releases/latest"
                     rel="noreferrer"
                     target="_blank"
                 >
-                    {t('login.getAppsLinux')}
-                </a>
-                <a
-                    className="underline-offset-2 hover:underline"
-                    href="https://rcloneui.com/#get"
-                    rel="noreferrer"
-                    target="_blank"
-                >
-                    {t('login.getAppsMobile')}
-                </a>
-                <a
-                    className="underline-offset-2 hover:underline"
-                    href="https://github.com/rclone/rclone-ui/releases"
-                    rel="noreferrer"
-                    target="_blank"
-                >
-                    {t('login.getAppsAll')}
+                    Open-box releases
                 </a>
             </div>
         </div>

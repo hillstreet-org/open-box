@@ -161,6 +161,18 @@ function registerDesktopIpc() {
         }
     })
 
+    ipcMain.handle('open-box:get-connection', () => {
+        if (!runtime) {
+            throw new Error('The local Open-box service is not ready.')
+        }
+
+        return {
+            url: `http://127.0.0.1:${runtime.apiPort}`,
+            user: runtime.credentials.username,
+            pass: runtime.credentials.password,
+        }
+    })
+
     ipcMain.handle('open-box:choose-mount-folder', async (_event, defaultPath) => {
         const result = await dialog.showOpenDialog(mainWindow, {
             title: 'Choose Open-box mount folder',
@@ -210,12 +222,7 @@ async function createWindow() {
             sandbox: true,
         },
     })
-    const query = new URLSearchParams({
-        url: `http://127.0.0.1:${runtime.apiPort}`,
-        user: runtime.credentials.username,
-        pass: runtime.credentials.password,
-    })
-    await mainWindow.loadURL(`${runtime.origin}/login?${query.toString()}`)
+    await mainWindow.loadURL(`${runtime.origin}/login`)
     mainWindow.on('closed', () => {
         mainWindow = undefined
     })

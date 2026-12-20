@@ -2,6 +2,7 @@ declare const APP_VERSION: string
 
 interface Window {
     openBoxDesktop?: {
+        getConnection: () => Promise<{ url: string; user: string; pass: string }>
         getInfo: () => Promise<{
             isMacOS: boolean
             appName: string
