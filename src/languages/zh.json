@@ -1,9 +1,9 @@
 {
     "app.defaultLanguage": "默认（英语）",
     "app.footerDashboard": "在原生 UI 中启用更多功能",
-    "app.footerMounts": "使用 Rclone UI 可在开机时自动启动挂载",
+    "app.footerMounts": "使用 open-box 将远程存储挂载到桌面。",
     "app.footerRemotes": "通过原生 UI 浏览外部服务器上的远程存储",
-    "app.footerServes": "使用 Rclone UI 远程查看您的服务端点",
+    "app.footerServes": "查看活跃的服务端点。",
     "app.footerTransfers": "使用操作系统调度器或原生 UI 来计划任务",
     "app.logOut": "退出登录",
     "app.updateAvailable": "有可用更新",

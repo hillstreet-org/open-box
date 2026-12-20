@@ -7,6 +7,10 @@
         "dev": "vite",
         "build": "tsc -b && vite build",
         "preview": "vite preview",
+        "desktop:dev": "npm run build && electron .",
+        "desktop:stage": "npm run build && node scripts/stage-desktop.mjs",
+        "desktop:pack": "npm run desktop:stage && electron-builder --projectDir desktop/app --mac --dir",
+        "desktop:dist": "npm run desktop:stage && electron-builder --projectDir desktop/app --mac dmg",
         "lint": "biome check .",
         "test": "npm run build && npx playwright test",
         "deploy:cloudflare": "npm run build && npx --yes wrangler@4.171.0 deploy",
@@ -43,7 +47,41 @@
         "@types/react": "^19.3.3",
         "@types/react-dom": "^19.3.0",
         "@vitejs/plugin-react": "^5.1.1",
+        "electron": "^41.10.7",
+        "electron-builder": "^26.18.0",
         "typescript": "^7.0.2",
         "vite": "^8.4.2"
+    },
+    "main": "desktop/main.cjs",
+    "build": {
+        "appId": "com.hillstreet.openbox",
+        "productName": "open-box",
+        "asar": true,
+        "directories": {
+            "output": "release"
+        },
+        "files": [
+            "dist/**/*",
+            "desktop/main.cjs",
+            "desktop/preload.cjs",
+            "package.json"
+        ],
+        "mac": {
+            "target": [
+                "dmg"
+            ],
+            "category": "public.app-category.utilities",
+            "hardenedRuntime": true,
+            "entitlements": "desktop/entitlements.mac.plist",
+            "entitlementsInherit": "desktop/entitlements.mac.plist"
+        },
+        "dmg": {
+            "artifactName": "open-box-macos-${arch}.${ext}"
+        },
+        "artifactName": "open-box-${version}-${os}-${arch}.${ext}",
+        "npmRebuild": false
+    },
+    "allowScripts": {
+        "electron@41.10.7": true
     }
 }
