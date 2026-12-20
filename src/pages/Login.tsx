@@ -219,7 +219,7 @@ export function LoginPage() {
             <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
                 <a
                     className="underline-offset-2 hover:underline"
-                    href="https://github.com/hillstreet-org/open-box/releases/latest/download/open-box-macos-arm64.dmg"
+                    href="https://github.com/hillstreet-org/open-box/releases/download/desktop-v1.3.3-open-box.1/open-box-macos-arm64.dmg"
                     rel="noreferrer"
                     target="_blank"
                 >
@@ -227,7 +227,7 @@ export function LoginPage() {
                 </a>
                 <a
                     className="underline-offset-2 hover:underline"
-                    href="https://github.com/hillstreet-org/open-box/releases/latest/download/open-box-macos-x64.dmg"
+                    href="https://github.com/hillstreet-org/open-box/releases/download/desktop-v1.3.3-open-box.1/open-box-macos-x64.dmg"
                     rel="noreferrer"
                     target="_blank"
                 >
@@ -235,7 +235,7 @@ export function LoginPage() {
                 </a>
                 <a
                     className="underline-offset-2 hover:underline"
-                    href="https://github.com/hillstreet-org/open-box/releases/latest"
+                    href="https://github.com/hillstreet-org/open-box/releases/tag/desktop-v1.3.3-open-box.1"
                     rel="noreferrer"
                     target="_blank"
                 >
