@@ -1,9 +1,9 @@
 {
     "app.defaultLanguage": "Par défaut (anglais)",
     "app.footerDashboard": "Activez plus de fonctionnalités dans l'application native",
-    "app.footerMounts": "Les montages peuvent être lancés au démarrage via Rclone UI",
+    "app.footerMounts": "Montez des espaces distants sur votre bureau avec open-box.",
     "app.footerRemotes": "Parcourez les dépôts distants sur des serveurs externes avec l'application native",
-    "app.footerServes": "Surveillez vos services à distance avec Rclone UI",
+    "app.footerServes": "Consultez les services actifs.",
     "app.footerTransfers": "Planifiez des tâches avec le planificateur de votre OS, ou l'application native",
     "app.logOut": "Se déconnecter",
     "app.updateAvailable": "Mise à jour disponible",

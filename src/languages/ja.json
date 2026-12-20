@@ -1,9 +1,9 @@
 {
     "app.defaultLanguage": "デフォルト（英語）",
     "app.footerDashboard": "ネイティブUIでさらに多くの機能を有効にできます",
-    "app.footerMounts": "Rclone UIを使用して起動時にマウントを開始できます",
+    "app.footerMounts": "open-boxでデスクトップにリモートをマウントできます。",
     "app.footerRemotes": "ネイティブUIで外部サーバーのリモートを参照できます",
-    "app.footerServes": "Rclone UIでサーブをリモートから確認できます",
+    "app.footerServes": "実行中のサーブを確認できます。",
     "app.footerTransfers": "OSのスケジューラーまたはネイティブUIでタスクをスケジュールできます",
     "app.logOut": "ログアウト",
     "app.updateAvailable": "アップデートがあります",
