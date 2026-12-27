@@ -5,9 +5,14 @@ import path from 'node:path'
 const root = process.cwd()
 const staging = path.join(root, 'desktop', 'app')
 const packageInfo = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'))
-const electronVersion = JSON.parse(
-    await readFile(path.join(root, 'node_modules', 'electron', 'package.json'), 'utf8')
-).version
+let electronVersion
+try {
+    electronVersion = JSON.parse(
+        await readFile(path.join(root, 'node_modules', 'electron', 'package.json'), 'utf8')
+    ).version
+} catch {
+    throw new Error('Electron dependencies are missing. Run npm ci before desktop packaging.')
+}
 
 await rm(staging, { recursive: true, force: true })
 await mkdir(path.join(staging, 'desktop'), { recursive: true })
