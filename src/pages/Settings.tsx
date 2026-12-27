@@ -648,7 +648,7 @@ export function SettingsPage() {
                             <li className="flex items-center gap-3 text-xl group">
                                 <LightbulbIcon className="size-4 text-muted-foreground transition-colors duration-1200 group-hover:text-foreground" />
                                 <a
-                                    href="https://rcloneui.com/docs/cli/tips/dry-run"
+                                    href="https://rclone.org/docs/"
                                     target="_blank"
                                     rel="noreferrer"
                                     className="text-muted-foreground transition-colors group-hover:text-foreground"

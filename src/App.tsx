@@ -46,8 +46,12 @@ export function App() {
     const navigate = useNavigate()
     const queryClient = useQueryClient()
     const hasAuthCredentials = useStore((state) => Boolean(state.user && state.pass))
+    const isDesktopBuild = Boolean(window.openBoxDesktop)
 
-    const updateCheckQuery = useQuery(updateCheckQueryOptions())
+    const updateCheckQuery = useQuery({
+        ...updateCheckQueryOptions(),
+        enabled: !isDesktopBuild,
+    })
     useQuery({ queryKey: ['core', 'disks'], queryFn: () => rclone('/core/disks') })
 
     const latestVersion = useMemo(() => updateCheckQuery.data, [updateCheckQuery.data])
@@ -87,10 +91,11 @@ export function App() {
     })
 
     const handleRcloneUpdate = useCallback(() => {
+        if (isDesktopBuild) return
         const shouldUpdate = window.confirm(t('app.updateConfirm'))
         if (!shouldUpdate) return
         updateMutation.mutate()
-    }, [updateMutation, t])
+    }, [isDesktopBuild, updateMutation, t])
 
     const longPressTimerRef = useRef<number | null>(null)
     const longPressFiredRef = useRef(false)
@@ -216,7 +221,7 @@ export function App() {
                         </NavLink>
                     </nav>
                     <div className="ml-auto flex items-center gap-2">
-                        {latestVersion && (
+                        {latestVersion && !isDesktopBuild && (
                             <ClerkSignedInOnly>
                                 <button
                                     type="button"

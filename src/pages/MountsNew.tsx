@@ -1,4 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
+import { FolderOpenIcon } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -32,6 +33,32 @@ export function MountsNewPage() {
     const [sourceSubpath, setSourceSubpath] = useState('')
     const [mountPoint, setMountPoint] = useState('')
     const [mountType, setMountType] = useState('')
+    const [desktopInfo, setDesktopInfo] = useState<Awaited<
+        ReturnType<NonNullable<Window['openBoxDesktop']>['getInfo']>
+    > | null>(null)
+
+    useEffect(() => {
+        const desktop = window.openBoxDesktop
+        if (!desktop) return
+        let active = true
+        void desktop.getInfo().then((info) => {
+            if (!active) return
+            setDesktopInfo(info)
+            setMountPoint((current) => current || info.defaultMountPath)
+        })
+        return () => {
+            active = false
+        }
+    }, [])
+
+    const chooseMountFolder = useCallback(async () => {
+        const desktop = window.openBoxDesktop
+        if (!desktop) return
+        const selectedPath = await desktop.chooseMountFolder(
+            mountPoint || desktopInfo?.defaultMountPath || ''
+        )
+        if (selectedPath) setMountPoint(selectedPath)
+    }, [desktopInfo?.defaultMountPath, mountPoint])
 
     const [editedMount, setEditedMount] = useState<Record<string, unknown>>({})
     const [editedVfs, setEditedVfs] = useState<Record<string, unknown>>({})
@@ -431,23 +458,61 @@ export function MountsNewPage() {
                                             </FieldDescription>
                                         </Field>
 
+                                        {desktopInfo?.isMacOS && !desktopInfo.mountSupport ? (
+                                            <Alert>
+                                                <AlertTitle>
+                                                    macFUSE is required for Finder mounts
+                                                </AlertTitle>
+                                                <AlertDescription>
+                                                    Install and approve macFUSE, then restart
+                                                    open-box. Remote browsing and transfers remain
+                                                    available without it.
+                                                </AlertDescription>
+                                                <AlertAction>
+                                                    <a
+                                                        className="inline-flex h-8 items-center justify-center rounded-md border px-3 text-xs font-medium hover:bg-muted"
+                                                        href={desktopInfo.installMacFuseUrl}
+                                                        target="_blank"
+                                                        rel="noreferrer"
+                                                    >
+                                                        Install macFUSE
+                                                    </a>
+                                                </AlertAction>
+                                            </Alert>
+                                        ) : null}
+
                                         <Field>
                                             <FieldLabel htmlFor="mount-point">
                                                 {t('mountsNew.mountPoint')}
                                             </FieldLabel>
-                                            <Input
-                                                id="mount-point"
-                                                value={mountPoint}
-                                                onChange={(event) =>
-                                                    setMountPoint(event.target.value)
-                                                }
-                                                placeholder={t('mountsNew.mountPointPlaceholder')}
-                                                required={true}
-                                                autoComplete="off"
-                                                autoCapitalize="off"
-                                                autoCorrect="off"
-                                                spellCheck={false}
-                                            />
+                                            <div className="flex gap-2">
+                                                <Input
+                                                    id="mount-point"
+                                                    value={mountPoint}
+                                                    onChange={(event) =>
+                                                        setMountPoint(event.target.value)
+                                                    }
+                                                    placeholder={t(
+                                                        'mountsNew.mountPointPlaceholder'
+                                                    )}
+                                                    required={true}
+                                                    autoComplete="off"
+                                                    autoCapitalize="off"
+                                                    autoCorrect="off"
+                                                    spellCheck={false}
+                                                />
+                                                {window.openBoxDesktop ? (
+                                                    <Button
+                                                        type="button"
+                                                        variant="outline"
+                                                        size="icon"
+                                                        aria-label="Choose mount folder"
+                                                        onClick={() => void chooseMountFolder()}
+                                                    >
+                                                        <FolderOpenIcon />
+                                                    </Button>
+                                                ) : null}
+                                            </div>
                                             {mountPoint.trim().length === 0 ? (
                                                 <FieldDescription className="text-destructive">
                                                     {t('mountsNew.mountPointRequired')}
