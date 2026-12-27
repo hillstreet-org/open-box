@@ -26,9 +26,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Download Apple Silicon rclone
-        run: RCLONE_ARCH=arm64 node scripts/download-desktop-rclone.mjs
-
       - name: Build Apple Silicon installer
         env:
           CSC_LINK: ${{ secrets.MACOS_CERTIFICATE }}
@@ -44,9 +41,6 @@ jobs:
           name: open-box-macos-arm64
           path: release/open-box-macos-arm64.dmg
           if-no-files-found: error
-
-      - name: Download Intel rclone
-        run: RCLONE_ARCH=x64 node scripts/download-desktop-rclone.mjs
 
       - name: Build Intel installer
         env:
